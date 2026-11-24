@@ -725,10 +725,6 @@ fm_cl_i = ols_fit('y ~ x', data=test, cluster="firm")
 
 # Clustered by year
 fm_cl_t = ols_fit('y ~ x', data=test, cluster="year")
-
-fm_white_table = fm_white.normal_reference()
-fm_cl_i_table = fm_cl_i.normal_reference()
-fm_cl_t_table = fm_cl_t.normal_reference()
 ```
 
 ```{python}
@@ -782,7 +778,7 @@ Explain why @tbl-fm and @tbl-fm-nw report different numbers of observations.
 #| tbl-cap: Standard errors using various methods
 #| echo: false
 sp.regtable(
-    fm_ols, fm_white_table, fm_cl_i_table, fm_cl_t_table,
+    fm_ols, fm_white, fm_cl_i, fm_cl_t,
     fm_cl_2, fm_fmt,
     model_labels=["OLS", "White", "CL-i (firm)",
                   "CL-t (year)", "CL-2", "FM-t"],
