@@ -94,8 +94,8 @@ df = pl.DataFrame(
 ```{python}
 #| include: false
 formulas = ["income ~ education",
-            "income ~ education + intelligence + industry",
-            "income ~ intelligence + industry"]
+            "income ~ education + industry + intelligence",
+            "income ~ industry + intelligence"]
 
 fms = [sp.regress(f, data=df, robust="nonrobust") for f in formulas]
 ```
@@ -199,7 +199,7 @@ sp.regtable(
 
 ### Exercises
 
-1. Looking at the simulation code, what are the true values of $\beta := \left(\beta_0, \beta_1, \beta_2, \beta_3 \right)$ and $\alpha := \left(\alpha_0, \alpha_1, \alpha_2 \right)$?
+1. Looking at the simulation code, what are the true values of $\beta := \left(\beta_0, \beta_1, \beta_2, \beta_3 \right)$ and $\alpha := \left(\alpha_0, \alpha_2, \alpha_3 \right)$?
 
 ```{python}
 #| include: true
@@ -230,7 +230,7 @@ Does this equation satisfy OLS assumptions in some way?
 
 ```
 
-5. Using the structural equations, what happens if we arbitrarily increase the value of `industry` ($x_{i3}$) by one unit?
+5. Using the structural equations, what happens if we arbitrarily increase the value of `industry` ($x_{i2}$) by one unit?
 What happens to `education` ($x_{i1}$)?
 What happens to `income` ($y_i$)?
 
