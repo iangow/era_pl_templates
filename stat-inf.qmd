@@ -62,7 +62,8 @@ from scipy import stats
 from era_pl import get_got_data
 import plotnine_polars as p9
 from plotnine_polars import aes, after_stat
-from linearmodels.panel import FamaMacBeth, PanelOLS
+from linearmodels.panel import FamaMacBeth
+import pyfixest as pf
 import statsmodels.formula.api as smf
 from maketables import ETable
 ```
@@ -740,12 +741,7 @@ fm_cl_t = ols_fit('y ~ x', data=test,
 ```{python}
 #| include: false
 #| eval: true
-test_panel = test_pd.set_index(['firm', 'year'])
-fm_cl_2 = (
-    PanelOLS.from_formula('y ~ 1 + x', data=test_panel)
-    .fit(cov_type='clustered', cluster_entity=True, cluster_time=True,
-         debiased=True, group_debias=False)
-)
+fm_cl_2 = pf.feols("y ~ x", data=test, vcov={"CRV1": "firm + year"})
 ```
 
 ## Dependence
