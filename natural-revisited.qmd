@@ -12,9 +12,9 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 
-This template extracts the visible code and exercises from [Chapter 19](https://iangow.github.io/era_pl_book/natural-revisited.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 19](https://iangow.github.io/era_pl_book_2026/natural-revisited.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 WRDS data is required: `funda` (Compustat), and `mse`, `msf`, `stocknames`, `dseexchdates`, `ccmxpf_lnkhist`, `dsf` (CRSP).
@@ -1281,7 +1281,7 @@ Does doing so make a difference?
 
 3. How would you modify the code to winsorize at the 2%/98% level?
 Does this make a difference to the results?
-(*Hint:* See [the extreme-values chapter](https://iangow.github.io/era_pl_book/extreme-vals.html#sec-extreme-vals) for details on winsorization and the available options.)
+(*Hint:* See [the extreme-values chapter](https://iangow.github.io/era_pl_book_2026/extreme-vals.html#sec-extreme-vals) for details on winsorization and the available options.)
 
 ```{python}
 #| include: true

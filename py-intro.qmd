@@ -11,10 +11,10 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 As mentioned there, there is no need to complete **Steps 6 and 7: Configure and get data from WRDS** for this chapter.
 
-This template extracts the visible code and exercises from [Chapter 2](https://iangow.github.io/era_pl_book/py-intro.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 2](https://iangow.github.io/era_pl_book_2026/py-intro.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.
@@ -872,7 +872,7 @@ plt.show()
 
 ## Exercises
 
-We have created [Quarto](https://quarto.org) templates that we recommend you use to prepare your solutions to the exercises in the book. These templates are available on [the support page](https://github.com/iangow/era_pl_templates/) for this book. 
+We have created [Quarto](https://quarto.org) templates that we recommend you use to prepare your solutions to the exercises in the book. These templates are available on [the support page](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026) for this book.
 For this chapter, download and save `py-intro.qmd`.
 
 1. Create a function `var_alt(x)` that uses `cov_alt(x, y)` to calculate the variance of `x`.
@@ -965,7 +965,7 @@ How would you check this claim?
 
 ```
 
-9. [the market-to-book figure in the book](https://iangow.github.io/era_pl_book/py-intro.html#fig-mb-ts) is a plot of market-to-book ratios.
+9. [the market-to-book figure in the book](https://iangow.github.io/era_pl_book_2026/py-intro.html#fig-mb-ts) is a plot of market-to-book ratios.
 Another measure linking stock prices to fundamentals is the **price-to-earnings ratio** (also known as the **PE ratio**).
 Typically, PE ratios are calculated as
 
@@ -987,7 +987,7 @@ Typically, PE ratios are calculated as
 
 ```
 
-10. Calculating the PE ratio using `pe = mkt_cap / ib`, create a plot similar to [the market-to-book figure in the book](https://iangow.github.io/era_pl_book/py-intro.html#fig-mb-ts), but for the PE ratios of Australian banks over time.
+10. Calculating the PE ratio using `pe = mkt_cap / ib`, create a plot similar to [the market-to-book figure in the book](https://iangow.github.io/era_pl_book_2026/py-intro.html#fig-mb-ts), but for the PE ratios of Australian banks over time.
 
 ```{python}
 #| include: true

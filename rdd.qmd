@@ -12,10 +12,10 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 This chapter requires WRDS data: `ccmxpf_lnkhist` and `dsf` from CRSP, `funda` from Compustat, and `factors_daily` from Ken French's data library.
 
-This template extracts the visible code and exercises from [Chapter 22](https://iangow.github.io/era_pl_book/rdd.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 22](https://iangow.github.io/era_pl_book_2026/rdd.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.
@@ -461,7 +461,7 @@ What implications do you see for the fuzzy RDD analysis we ran above using `floa
 ```
 
 7. In Table 4, @Bloomfield:2021va [p. 884] uses "a difference-in-differences design to identify the causal effect of reporting flexibility on risk asymmetry."
-As we say in [the book’s section](https://iangow.github.io/era_pl_book/panel-data.html#sec-panel-data), a difference-in-differences estimator adjusts differences in post-treatment outcome values by subtracting differences in pre-treatment outcome values.
+As we say in [the book’s section](https://iangow.github.io/era_pl_book_2026/panel-data.html#sec-panel-data), a difference-in-differences estimator adjusts differences in post-treatment outcome values by subtracting differences in pre-treatment outcome values.
 Why might differences in pre-treatment outcome values between observations on either side of the threshold be particularly problematic in RDD?
 Does the use of firm and year fixed effects address this problem?
 Or does it just suppress it?

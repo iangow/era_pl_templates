@@ -12,11 +12,11 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 Note that this chapter uses CRSP and Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
 Some cells also fetch data from Ken French's website and require internet access.
 
-This template extracts the visible code and exercises from [Chapter 15](https://iangow.github.io/era_pl_book/accruals.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 15](https://iangow.github.io/era_pl_book_2026/accruals.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.
@@ -774,7 +774,7 @@ ETable(
 
 1. In creating `acc_data_raw`, we used `fill_null(0)` to set the value of certain variables to zero when missing on Compustat.
 Does this seem appropriate here?
-Are the issues similar to those observed with regard to R&D in [the financial-statements reprise chapter](https://iangow.github.io/era_pl_book/fin-state-reprise.html#sec-fin-state-reprise)?
+Are the issues similar to those observed with regard to R&D in [the financial-statements reprise chapter](https://iangow.github.io/era_pl_book_2026/fin-state-reprise.html#sec-fin-state-reprise)?
 It may be helpful to find some observations from recent years where this use of `fill_null(0)` has an effect and think about the issues in context of financial statements for those firm-years.
 
 ```{python}
@@ -1003,7 +1003,7 @@ What is the equivalent to #308 in Compustat today?
 ```
 
 6. Study the empirical model on p. 361 of @Xie:2001th, which is labelled equation (1).
-(This is the much-used "Jones model" from @Jones:1991vx, which we examine in [the earnings-management chapter](https://iangow.github.io/era_pl_book/earnings-mgt.html#sec-earnings-mgt).)
+(This is the much-used "Jones model" from @Jones:1991vx, which we examine in [the earnings-management chapter](https://iangow.github.io/era_pl_book_2026/earnings-mgt.html#sec-earnings-mgt).)
 What are the assumptions implicit in this model and the labelling of the residual as "abnormal accruals"?
 (*Hint:* Take each component of the model and identify circumstances where it would be a reasonable model of "normal" accruals.)
 

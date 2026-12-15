@@ -12,10 +12,10 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 Note that this chapter uses CRSP and Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
 
-This template extracts the visible code and exercises from [Chapter 13](https://iangow.github.io/era_pl_book/event-studies.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 13](https://iangow.github.io/era_pl_book_2026/event-studies.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.
@@ -397,7 +397,7 @@ Do you agree with the assessment by @Leuz:2007tj [p. 150] that @Zhang:2007tv is 
 
 ```
 
-3. Describe in detail how you might conduct statistical inference using **randomization inference** in the setting of @Zhang:2007tv (see [the book’s section](https://iangow.github.io/era_pl_book/natural-revisited.html#sec-fhk-inference) for more on this approach)?
+3. Describe in detail how you might conduct statistical inference using **randomization inference** in the setting of @Zhang:2007tv (see [the book’s section](https://iangow.github.io/era_pl_book_2026/natural-revisited.html#sec-fhk-inference) for more on this approach)?
 What are the challenges faced and design choices you need to make in applying this approach?
 Does your approach differ from the bootstrapping approach used in @Zhang:2007tv?
 

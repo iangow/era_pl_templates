@@ -12,13 +12,13 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 
 The Leone replication section requires WRDS data (`funda` from Compustat).
 The Call replication section uses the `cmsw_2018` dataset bundled with the `era_pl` package (no WRDS access required).
 The simulation section in the appendix runs with no external data.
 
-This template extracts the visible code and exercises from [Chapter 24](https://iangow.github.io/era_pl_book/extreme-vals.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 24](https://iangow.github.io/era_pl_book_2026/extreme-vals.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.

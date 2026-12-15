@@ -12,18 +12,18 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 
 The fraud detection application requires WRDS data (`funda` from Compustat).
 The AAER outcome data (`aaer_firm_year`, `aaer_dates`) are bundled with the `era_pl` package and require no WRDS access.
 
-This template extracts the visible code and exercises from [Chapter 26](https://iangow.github.io/era_pl_book/prediction.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 26](https://iangow.github.io/era_pl_book_2026/prediction.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes the book chapter's Python code as hidden setup.
 Required model and data preparation runs when rendering; unused diagnostics and the optional ensemble searches remain disabled.
 
 Note that the ensemble grid searches in the `## Ensemble methods` section take a long time to run and are marked `#| eval: false`.
 The exercises do not require you to run those cells.
-For questions about ensemble performance, refer to [the chapter's cross-validation and test results](https://iangow.github.io/era_pl_book/prediction.html#sec-predict-ensemble).
+For questions about ensemble performance, refer to [the chapter's cross-validation and test results](https://iangow.github.io/era_pl_book_2026/prediction.html#sec-predict-ensemble).
 The logit exercises run independently of those searches.
 
 Within Positron, you can run the code below in two ways.

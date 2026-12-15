@@ -12,10 +12,10 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/era_pl_book_2026/README.md).
 This chapter requires WRDS data: `company`, `funda`, and `r_auditors` from Compustat.
 
-This template extracts the visible code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/psm.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book_2026/psm.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.
@@ -582,7 +582,7 @@ fms_law["PSM, win"] = pf.feols(formula_klw, data=lmz_matched_win, vcov={"CRV1": 
 
 ## Discussion questions
 
-1. Given the evidence presented in the simulation, how do you interpret the regression results presented in [the book’s empirical table](https://iangow.github.io/era_pl_book/psm.html#tbl-big4-actual)?
+1. Given the evidence presented in the simulation, how do you interpret the regression results presented in [the book’s empirical table](https://iangow.github.io/era_pl_book_2026/psm.html#tbl-big4-actual)?
 How do @DeFond:2017wl appear to interpret the results?
 
 ```{python}
