@@ -15,7 +15,7 @@ format:
 This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
 Note that this chapter does not include code and does not require WRDS data.
 
-This template extracts the exercises from [Chapter 18](https://iangow.github.io/era_pl_book/mechanisms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the exercises from [Chapter 18](https://iangow.github.io/era_pl_book/mechanisms.html) of the Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*.
 
 To answer the questions below, type text outside code cells.
 These will be rendered as markdown in the PDF.

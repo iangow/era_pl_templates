@@ -1,6 +1,9 @@
 # Support page for *Empirical Research in Accounting: Tools and Methods*
 
-This page provides support to readers of the (work-in-progress) [Python Polars edition of *Empirical Research in Accounting: Tools and Methods*](https://iangow.github.io/era_pl_book/).
+This page provides support to readers of the [Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*](https://iangow.github.io/era_pl_book/).
+
+If you started with the [2026 Python Polars edition](https://iangow.github.io/era_pl_book_2026/), use the [2026 templates and setup instructions](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026).
+
 (For support for the [R edition](https://iangow.github.io/far_book/) of the book, please go [here](https://github.com/iangow/far_templates))
 
 This repository contains Quarto templates that readers of *Empirical Research in Accounting* can easily render into PDF documents.
@@ -68,14 +71,9 @@ At a high level, the required set-up encompasses the following:
 
 ### Step 1: Download the project
 
-1. If you're not already on the GitHub page for this repository, open the repository page on GitHub.
-2. Click the `Code` button that looks like this: ![`Code` button](images/github-code-button.svg).
-   This button should be somewhere toward the top-right part of this page.
-3. Click `Download ZIP`.
-4. Find the downloaded ZIP file on your computer.
-5. Unzip the downloaded archive.
-
-After unzipping, you should have a folder named something like `era_pl_templates-main`.
+[Download the templates (ZIP)](https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip) and unzip the file.
+The resulting folder should be named `era_pl_templates-main`.
+If you have already saved answers in an earlier set of templates, keep those files in a separate folder.
 
 You may rename this folder to something more meaningful for your own work, such as `era_homework`.
 You may also move the folder to any convenient location on your computer before opening it in Positron.

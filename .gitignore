@@ -13,3 +13,6 @@ _freeze
 site_libs
 
 /.quarto/
+
+# Locally rendered responses
+/*.pdf
