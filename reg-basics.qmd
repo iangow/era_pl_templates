@@ -139,7 +139,7 @@ pl.Config.set_tbl_rows(6)
 ```{python}
 #| include: false
 #| eval: true
-test_scores = load_data("test_scores").with_columns(pl.col("grade").cast(pl.Int32))
+test_scores = load_data("test_scores")
 test_scores
 ```
 
