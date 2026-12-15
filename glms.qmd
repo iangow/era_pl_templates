@@ -18,7 +18,7 @@ The application section of this chapter requires pre-generated parquet files in 
 These are produced by running the data pipeline in the book chapter, which requires internet access (for SEC EDGAR downloads) and WRDS data (`funda`, `ccmxpf_lnkhist`, `dsi`, `dsf` from Compustat and CRSP).
 The simulation section runs with no external data.
 
-This template extracts the visible code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) of the Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 The application uses the pre-generated files described above to start at the regression stage.
 
 Within Positron, you can run the code below in two ways.

@@ -15,7 +15,7 @@ format:
 This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
 Note that this chapter requires WRDS data (`seg_customer` and `names_seg` from Compustat Segments, and `funda` from Compustat).
 
-This template extracts the exercises from [Chapter 21](https://iangow.github.io/era_pl_book/panel-data.html) of the Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the exercises from [Chapter 21](https://iangow.github.io/era_pl_book/panel-data.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 Within Positron, you can run the code below in two ways.

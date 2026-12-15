@@ -14,7 +14,7 @@ format:
 
 This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
 
-This template extracts the visible code and exercises from [Chapter 19](https://iangow.github.io/era_pl_book/natural-revisited.html) of the Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 19](https://iangow.github.io/era_pl_book/natural-revisited.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes all the code from the book chapter.
 
 WRDS data is required: `funda` (Compustat), and `mse`, `msf`, `stocknames`, `dseexchdates`, `ccmxpf_lnkhist`, `dsf` (CRSP).

@@ -17,7 +17,7 @@ This document assumes that you have completed the instructions [here](https://gi
 The fraud detection application requires WRDS data (`funda` from Compustat).
 The AAER outcome data (`aaer_firm_year`, `aaer_dates`) are bundled with the `era_pl` package and require no WRDS access.
 
-This template extracts the visible code and exercises from [Chapter 26](https://iangow.github.io/era_pl_book/prediction.html) of the Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*.
+This template extracts the visible code and exercises from [Chapter 26](https://iangow.github.io/era_pl_book/prediction.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 This template includes the book chapter's Python code as hidden setup.
 Required model and data preparation runs when rendering; unused diagnostics and the optional ensemble searches remain disabled.
 

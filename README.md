@@ -1,6 +1,6 @@
 # Support page for *Empirical Research in Accounting: Tools and Methods*
 
-This page provides support to readers of the [Python Polars/StatsPAI edition of *Empirical Research in Accounting: Tools and Methods*](https://iangow.github.io/era_pl_book/).
+This page provides support to readers of the [Python Polars edition of *Empirical Research in Accounting: Tools and Methods*](https://iangow.github.io/era_pl_book/).
 
 If you started with the [2026 Python Polars edition](https://iangow.github.io/era_pl_book_2026/), use the [2026 templates and setup instructions](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026).
 
