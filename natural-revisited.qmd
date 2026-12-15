@@ -526,6 +526,7 @@ treatment = (
         .otherwise(0.45)
         .alias("treat_prob")
     )
+    .sort("permno")  # Match the draws to stocks in a fixed order.
     .pipe(lambda df: df.with_columns(rand=rng.random(df.height)))
     .with_columns(treat=pl.col("rand") < pl.col("treat_prob"))
     .select("permno", "treat")
