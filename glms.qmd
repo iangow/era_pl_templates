@@ -466,7 +466,7 @@ Check that this is a valid primary key.
 ```
 
 4. From the figure above, do you observe a change in measures of liquidity around 10-K filing dates?
-Why or why not would we expect to see a change around these events?
+Why (or why not) would we expect to see a change around these events?
 
 ```{python}
 #| include: true
@@ -475,6 +475,7 @@ Why or why not would we expect to see a change around these events?
 
 5. From the figure above, do you observe a relation between the complexity of financial statements and illiquidity?
 Is the sign of any relationship consistent with what we would expect from reading @Guay:2016aa?
+Does the nature of the relationship affect how you interpret the results of @Guay:2016aa?
 
 ```{python}
 #| include: true

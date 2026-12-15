@@ -373,7 +373,7 @@ Provide examples from other papers or settings in your answer.
 
 ```
 
-3. RDD inherently estimated a "local" treatment effect.
+3. RDD inherently estimates a "local" treatment effect.
 Which group of potential students is the focus of @Hoekstra:2009wp?
 Can you think of other groups that we might be interested in learning more about?
 How might the actual treatment effects for those groups differ and why?
@@ -536,7 +536,7 @@ Evaluate each of these claims, providing evidence to support your position.
 
 5. @Bloomfield:2021va, inspired by @Iliev:2010ic, uses `float2002` rather than `float2004` as the running variable for treatment.
 What issues would you be concerned about with `float2004` that might be addressed using `float2002`?
-Provide some evidence to test your concerns.
+Provide some evidence to test your concerns. (*Hint:* @Iliev:2010ic uses plots, @McCrary:2008ft suggests some tests.)
 What implications do you see for the fuzzy RDD analysis we ran above using `float2004` as the running variable?
 
 ```{python}
@@ -554,7 +554,7 @@ What implications do you see for the fuzzy RDD analysis we ran above using `floa
 7. In Table 4, @Bloomfield:2021va [p. 884] uses "a difference-in-differences design to identify the causal effect of reporting flexibility on risk asymmetry."
 As we say in [the book’s section](https://iangow.github.io/era_pl_book/panel-data.html#sec-panel-data), a difference-in-differences estimator adjusts differences in post-treatment outcome values by subtracting differences in pre-treatment outcome values.
 Why might differences in pre-treatment outcome values between observations on either side of the threshold be particularly problematic in RDD?
-Does the use of firm and year fixed effects address this problem?
+Does the use of firm and year fixed effects (as @Bloomfield:2021va does in Table 4) address this problem?
 Or does it just suppress it?
 
 ```{python}
@@ -584,7 +584,7 @@ Would you draw a different conclusion about risk asymmetry?
 
 ### @Boone:2015wi
 
-1. What is the treatment in @Boone:2015wi? (*Hint:* Read the title.) Most of the analyses in the paper use a "sharp RD methodology".
+1. What is the treatment in @Boone:2015wi? (*Hint:* Read the title.) Most of the analyses in the paper use a "sharp RD methodology" (see Section 4).
 Does this make sense given the treatment?
 Why or why not?
 
@@ -643,7 +643,7 @@ What aspects of the plot do you find persuasive or unpersuasive?
 
 ```
 
-2. If shareholders react to successful shareholder proposals on majority voting so positively, why do so many shareholders vote against such proposals?
+2. If shareholders react to successful shareholder proposals on majority voting so positively, why do so many shareholders vote against such proposals (e.g., if 51% of the votes cast for or against a proposal are in favour, 49% are against)?
 
 ```{python}
 #| include: true

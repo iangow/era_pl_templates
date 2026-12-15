@@ -1049,6 +1049,7 @@ fm_tbl6 = sp.feols(
     "size_adj_ret ~ C(acc_decile) - 1",
     data=portfolio_rets,
     vcov="iid",
+    demeaner_backend="numba",
 )
 sp.regtable(
     fm_tbl6,
