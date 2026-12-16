@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import tomllib
@@ -42,17 +41,15 @@ def scan_templates() -> dict[str, list[str]]:
 
 
 def data_dir() -> Path:
-    from dotenv import load_dotenv
+    from db2pq.inventory import data_dir_info
 
-    load_dotenv(ROOT / ".env")
-    value = os.getenv("DATA_DIR")
-    if not value:
+    info = data_dir_info()
+    if info["source"] == "cwd":
         sys.exit(
             "DATA_DIR is not set. Copy .env.example to .env and set DATA_DIR "
             "to the folder that holds (or will hold) the Parquet files."
         )
-    path = Path(value).expanduser()
-    return path if path.is_absolute() else (ROOT / path).resolve()
+    return Path(info["data_dir"]).resolve()
 
 
 def selected(manifest: dict, chapters: list[str] | None) -> list[str]:

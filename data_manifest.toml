@@ -1,8 +1,8 @@
 # Data each template reads from DATA_DIR.
 #
-# `scripts/download_wrds_tables.py` reads this file. The `[chapters]` lists are
-# the tables a template names in `load_parquet(...)` calls. Regenerate them
-# with `uv run scripts/download_wrds_tables.py --scan` after editing a template.
+# The `[chapters]` lists cover individual tables named in `load_parquet(...)`.
+# They exclude file patterns such as `sec_index_*` for indexes the chapter downloads.
+# Run `uv run scripts/download_wrds_tables.py --scan` to check the lists after edits.
 # Tables under `[wrds]` that no chapter lists are read inside `era_pl` helpers.
 
 # Tables downloaded from WRDS with db2pq, in download order.
@@ -97,11 +97,6 @@ table = "seg_customer"
 schema = "compseg"
 table = "names_seg"
 
-# Tables that are not WRDS downloads. They are built by other code and must
-# already be in DATA_DIR/<schema>/.
-[other]
-glms = "Pre-generated files for the application section of glms.qmd (see the note at the top of that template)."
-
 # chapter = tables it loads with load_parquet(). An empty list means the
 # chapter runs with no local Parquet data.
 [chapters]
@@ -126,7 +121,8 @@ mechanisms = []
 iv = []
 "panel-data" = ["comp.funda", "compseg.names_seg", "compseg.seg_customer"]
 rdd = ["comp.funda", "crsp.ccmxpf_lnkhist", "crsp.dsf", "ff.factors_daily"]
-glms = ["glms.compustat", "glms.event_dates", "glms.filing_10k_merged", "glms.liquidity", "glms.lm_10x_summary", "glms.trading_dates", "glms.vdis_df"]
+# Beyond OLS downloads the 10X Summaries and quarterly SEC indexes itself.
+glms = ["comp.funda", "crsp.ccmxpf_lnkhist", "crsp.dsf", "crsp.dsi"]
 "extreme-vals" = ["comp.funda"]
 psm = ["comp.company", "comp.funda", "comp.r_auditors"]
 prediction = ["comp.funda"]

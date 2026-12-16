@@ -167,6 +167,10 @@ WRDS_ID=your_wrds_username
 DATA_DIR=/absolute/path/to/pq_data
 ```
 
+The templates, the WRDS downloader and its `--check` option use the same data directory.
+An explicit `data_dir` comes first, followed by `DATA_DIR` in the nearest `.env` and then the shell.
+The search for `.env` starts in the working directory and continues up through its parents.
+
 ### Step 7: Get data from WRDS
 
 The code in the book and the templates expect local Parquet versions of a small set of WRDS tables.
@@ -184,9 +188,8 @@ After creating `.env`, run the following command from a terminal in the project 
 uv run python
 ```
 
-If you already use either `db2pq` or `wrds2pg`, you may already have `DATA_DIR` set in your shell environment.
-If you want this repository to use a different `DATA_DIR` from `.env`, run `unset DATA_DIR` before launching Python or running the helper script below.
-If you existing `DATA_DIR` contains data for the R version of this book, you could simply use those data files (the script below will update them to the current data on WRDS, if necessary).
+If you already use the R edition, you can point `DATA_DIR` at the same Parquet repository.
+The code below updates those files, so use a working copy if you want to preserve a particular data vintage.
 
 Then, at the Python prompt, run:
 
@@ -239,6 +242,25 @@ To download the tables for one chapter only, or to see what is missing without c
 uv run scripts/download_wrds_tables.py --chapter pead
 uv run scripts/download_wrds_tables.py --check
 ```
+
+### Beyond OLS
+
+The application in [Chapter 23](glms.qmd) uses four WRDS tables.
+To check whether you already have them, run
+
+```bash
+uv run scripts/download_wrds_tables.py --check --chapter glms
+```
+
+If needed, use `uv run scripts/download_wrds_tables.py --chapter glms` to download them.
+The chapter itself downloads the Loughran-McDonald 10X Summaries and any missing quarterly SEC indexes.
+Before running it, add a line such as `USER_AGENT="Your organization your_name@example.org"` to `.env`, substituting your own details.
+You can rerun the chapter after an interruption. It reuses the Parquet files already saved.
+
+If Google Drive limits downloads, try again later or download the
+[1993–2023 CSV](https://drive.google.com/file/d/1puReWu4AMuV0jfWTrrf8IbzNNEU6kfpo/view)
+in your browser. Save the file as `glms/lm_10x_summary.csv` under `DATA_DIR` and rerun the chapter.
+If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
 
 ### Troubleshooting
 

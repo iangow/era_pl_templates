@@ -5,8 +5,8 @@ description = "Runnable Quarto templates for Empirical Research in Accounting"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "altair>=6.0.0",
-    "db2pq>=0.3.0",
-    "era-py[polars,tables]==0.0.39",
+    "db2pq==0.4.1",
+    "era-py[polars,tables]==0.0.40",
     "great-tables",
     "imbalanced-learn>=0.14.1",
     "ipykernel",

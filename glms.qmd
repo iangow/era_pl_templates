@@ -14,12 +14,16 @@ format:
 
 This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
 
-The application section of this chapter requires pre-generated parquet files in the `glms` subdirectory of your `DATA_DIR`.
-These are produced by running the data pipeline in the book chapter, which requires internet access (for SEC EDGAR downloads) and WRDS data (`funda`, `ccmxpf_lnkhist`, `dsi`, `dsf` from Compustat and CRSP).
-The simulation section runs with no external data.
+The simulations require no external data.
+For the application, we assume that you already have `comp.funda`, `crsp.ccmxpf_lnkhist`, `crsp.dsi` and `crsp.dsf` in your Parquet repository.
+Run `uv run scripts/download_wrds_tables.py --check --chapter glms` to check for these files.
 
-This template extracts the visible code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-The application uses the pre-generated files described above to start at the regression stage.
+Before downloading the SEC indexes, put your organization and email address in your project's `.env` file, for example `USER_AGENT="Your organization your_name@example.org"`.
+The first run downloads the Loughran-McDonald 10X Summaries and any missing quarterly EDGAR indexes.
+You can rerun the code if a download is interrupted.
+If Google Drive limits downloads, see the [instructions for Beyond OLS](https://github.com/iangow/era_pl_templates#beyond-ols).
+
+This template contains the code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
 
 Within Positron, you can run the code below in two ways.
 
@@ -50,15 +54,27 @@ More details on using Quarto markdown are provided on the [Quarto website](https
 ```{python}
 #| include: false
 #| eval: true
+from datetime import date
+
 import numpy as np
 import polars as pl
+import polars.selectors as cs
 import statspai as sp
 import gt_typst
 import plotnine_polars as p9
-from plotnine_polars import aes
+from plotnine_polars import aes, element_text
 from scipy.stats import logistic, norm
 
-from era_pl import load_parquet, ptime
+from era_pl import (
+    ensure_lm_10x_summary_parquet,
+    get_event_dates,
+    get_trading_dates,
+    load_data,
+    load_parquet,
+    ptime,
+    sec_get_index,
+    sec_index_targets,
+)
 
 p9.theme_set(p9.theme_matplotlib())
 
@@ -220,128 +236,6 @@ with ptime():
     )
 ```
 
-```{python}
-#| include: false
-#| eval: true
-lm_10x_summary = load_parquet("lm_10x_summary", "glms")
-filing_10k_merged = load_parquet("filing_10k_merged", "glms")
-vdis_counts = load_parquet("vdis_df", "glms")
-vdis_df = (
-    filing_10k_merged.select("acc_num", "gvkey", "iid", "cik").unique()
-    .join(vdis_counts, on=["acc_num", "gvkey", "iid", "cik"], how="left")
-    .with_columns(pl.col("^vdis_.*$").fill_null(0))
-)
-compustat = load_parquet("compustat", "glms")
-```
-
-```{python}
-#| include: false
-#| eval: true
-liquidity = load_parquet("liquidity", "glms")
-trading_dates = load_parquet("trading_dates", "glms")
-event_dates = (
-    load_parquet("event_dates", "glms")
-    .with_columns(pl.col("permno").cast(pl.Int32))
-)
-
-liquidity_merged = (
-    event_dates
-    .join_where(
-        liquidity,
-        pl.col("permno") == pl.col("permno_right"),
-        pl.col("date").is_between(pl.col("start_date"), pl.col("end_date")),
-    )
-    .drop("permno_right")
-    .join(
-        trading_dates.rename({"date": "filing_date", "td": "filing_td"}),
-        on="filing_date",
-        how="inner",
-    )
-    .join(trading_dates, on="date", how="inner")
-    .with_columns(rel_td=pl.col("td") - pl.col("filing_td"))
-    .select(
-        "gvkey", "iid", "permno", "filing_date",
-        "rel_td", "spread", "illiq"
-    )
-)
-
-complexity = (
-    filing_10k_merged
-    .with_columns(year=pl.col("filing_date").dt.year())
-    .with_columns(
-        complex_q5=pl.col("grossfilesize").era.ntile(5).over("year")
-    )
-)
-
-complete_cases = (
-    liquidity_merged
-    .filter(pl.col("rel_td") < 0)
-    .group_by("gvkey", "iid", "filing_date")
-    .agg(pl.len().alias("num_obs"))
-    .filter(pl.col("num_obs") == 20)
-    .select("gvkey", "iid", "filing_date")
-)
-
-plot_data = (
-    complexity
-    .join(liquidity_merged, on=["gvkey", "iid", "filing_date"], how="inner")
-    .join(complete_cases, on=["gvkey", "iid", "filing_date"], how="inner")
-    .with_columns(
-        pl.col("spread", "illiq")
-        .era.ntile(10)
-        .over("year")
-        .name.suffix("_decile")
-    )
-    .group_by("rel_td", "complex_q5")
-    .agg(
-        pl.col("spread_decile", "illiq_decile")
-        .mean()
-        .name.replace("_decile", ""),
-        pl.len().alias("num_obs"),
-    )
-    .unpivot(
-        index=["rel_td", "complex_q5", "num_obs"],
-        on=["spread", "illiq"],
-        variable_name="measure",
-        value_name="value",
-    )
-    .with_columns(pl.col("complex_q5").cast(pl.String))
-    .collect()
-)
-```
-
-```{python}
-#| include: false
-reg_data_glms = (
-    vdis_df
-    .join(
-        filing_10k_merged.with_columns(pl.col("eomonth").cast(pl.Date)),
-        on=["acc_num", "gvkey", "iid", "cik"],
-        how="inner",
-    )
-    .join(compustat.with_columns(pl.col("eomonth").cast(pl.Date)),
-          on=["gvkey", "iid", "eomonth"], how="inner")
-    .with_columns(pl.col("grossfilesize").log().name.prefix("ln_"))
-    .collect()
-)
-```
-
-```{python}
-#| include: false
-#| warning: false
-controls = ["mkt_cap", "size", "roa", "mtb", "special_items"]
-model = "vdis_p1y ~ " + " + ".join(["ln_grossfilesize", *controls])
-
-fm_ols = sp.feols(model, data=reg_data_glms, vcov="iid")
-fm_fe = sp.feols(
-    model + " | gvkey + iid",
-    data=reg_data_glms,
-    vcov="iid",
-    fixef_rm="singleton",
-)
-fm_pois = sp.poisson(model, data=reg_data_glms, robust="HC0")
-```
-
 ## Complexity and voluntary disclosure
 
 ### Discussion questions
@@ -396,8 +290,396 @@ What do you think best explains any differences?
 ## Application: Complexity and voluntary disclosure
 
 ```{python}
+#| include: false
+lm_file = ensure_lm_10x_summary_parquet()
+lm_10x_summary = pl.scan_parquet(lm_file)
+```
+
+```{python}
+#| include: false
+(
+    lm_10x_summary
+    .with_columns(year=pl.col("filing_date").dt.year())
+    .group_by("year")
+    .agg(pl.len().alias("n"))
+    .sort("year")
+    .collect()
+)
+```
+
+```{python}
+#| include: false
+sec_index_2022q2 = sec_get_index(2022, 2)
+sec_index_2022q2.show()
+```
+
+```{python}
+#| include: false
+for year, quarter in sec_index_targets().iter_rows():
+    if sec_get_index(year, quarter) is None:
+        raise RuntimeError(f"Could not download the index for {year} Q{quarter}.")
+```
+
+```{python}
+#| include: false
+sec_index = load_parquet("sec_index_*", "edgar")
+
+(
+    sec_index
+    .with_columns(
+        year=pl.col("date_filed").dt.year(),
+        quarter=pl.col("date_filed").dt.quarter(),
+    )
+    .group_by("year", "quarter")
+    .agg(pl.len().alias("n"))
+    .sort("year", "quarter")
+    .collect()
+)
+```
+
+```{python}
+#| include: false
+(
+    sec_index
+    .group_by("form_type")
+    .agg(pl.len().alias("n"))
+    .sort("n", descending=True)
+    .show(10)
+)
+```
+
+```{python}
+#| include: false
+current_year = date.today().year
+(
+    sec_index
+    .with_columns(
+        year=pl.col("date_filed").dt.year(),
+        form_type=pl.when(pl.col("form_type").is_in(["4", "8-K"]))
+        .then(pl.col("form_type"))
+        .otherwise(pl.lit("Other")),
+    )
+    .filter(pl.col("year") < current_year)
+    .group_by("year", "form_type")
+    .agg(pl.len().alias("n"))
+    .with_columns(
+        last_year=pl.col("year") == pl.col("year").max()
+    )
+    .with_columns(
+        label=pl.when(pl.col("last_year"))
+                .then(pl.col("form_type"))
+    )
+    .sort("year", "form_type")
+    .collect()
+    .ggplot(aes(x="year", y="n",
+                color="form_type", linetype="form_type"))
+    .geom_line()
+    .geom_label(aes(label = "label"), na_rm = True)
+    .scale_y_continuous(name="Number of filings")
+    .scale_x_continuous(breaks=list(range(1993, current_year, 2)))
+    .theme_bw()
+    .add_theme(axis_text_x=element_text(angle=90),
+               legend_position="none")
+)
+```
+
+```{python}
+#| include: false
+(
+    sec_index
+    .filter(pl.col("form_type").str.contains(r"^8-K"))
+    .group_by("form_type")
+    .agg(pl.len().alias("n"))
+    .with_columns(pl.col("n").truediv(pl.col("n").sum())
+                  .mul(100).alias("percent"))
+    .sort("n", descending=True)
+    .collect()
+    .style
+    .fmt_integer(columns="n")
+    .fmt_number(columns="percent", decimals=2)
+)
+```
+
+```{python}
+#| include: false
+gvkey_ciks = load_data("gvkey_ciks").lazy()
+
+filing_10k_merged = (
+    lm_10x_summary
+    .filter(pl.col("form_type") == "10-K")
+    .join(gvkey_ciks, on="cik", how="inner")
+    .filter(pl.col("filing_date").is_between("first_date", "last_date"))
+    .select("gvkey", "iid", "acc_num", "cik",
+            "filing_date", "cpr", "grossfilesize")
+    .with_columns(eomonth=pl.col("cpr").dt.month_end())
+)
+```
+
+```{python}
+#| include: false
+filing_8k = (
+    sec_index
+    .filter(pl.col("form_type") == "8-K")
+    .select(
+        "cik",
+        pl.col("date_filed").alias("date_8k"),
+    )
+)
+
+vdis_counts = (
+    filing_10k_merged
+    .rename({"filing_date": "fdate"})
+    .with_columns(
+        fdate_p1=pl.col("fdate").dt.offset_by("1y"),
+        fdate_m1=pl.col("fdate").dt.offset_by("-1y"),
+    )
+    .join_where(
+        filing_8k,
+        pl.col("cik") == pl.col("cik_right"),
+        pl.col("date_8k").is_between(
+            pl.col("fdate_m1"), pl.col("fdate_p1")
+        ),
+    )
+    .drop("cik_right")
+    .with_columns(
+        datediff=(pl.col("date_8k") - pl.col("fdate")).dt.total_days()
+    )
+    .group_by("acc_num", "gvkey", "iid", "cik")
+    .agg(
+        vdis_p1y=(pl.col("datediff") > 0).sum(),
+        vdis_p30=pl.col("datediff").is_between(0, 30).sum(),
+        vdis_p60=pl.col("datediff").is_between(0, 60).sum(),
+        vdis_p90=pl.col("datediff").is_between(0, 90).sum(),
+        vdis_m1y=(pl.col("datediff") < 0).sum(),
+        vdis_m30=pl.col("datediff").is_between(-30, -1).sum(),
+        vdis_m60=pl.col("datediff").is_between(-60, -1).sum(),
+        vdis_m90=pl.col("datediff").is_between(-90, -1).sum(),
+    )
+)
+
+vdis_df = (
+    filing_10k_merged.select("acc_num", "gvkey", "iid", "cik").unique()
+    .join(vdis_counts, on=["acc_num", "gvkey", "iid", "cik"], how="left")
+    .with_columns(pl.col("^vdis_.*$").fill_null(0))
+)
+```
+
+```{python}
+#| include: false
+compustat = (
+    load_parquet("funda", "comp")
+    .filter(
+        pl.col("indfmt") == "INDL",
+        pl.col("datafmt") == "STD",
+        pl.col("popsrc") == "D",
+        pl.col("consol") == "C"
+    )
+    .with_columns(
+        mkt_cap=pl.col("prcc_f") * pl.col("csho"),
+    )
+    .with_columns(
+        size=pl.col("mkt_cap").log(),
+        roa=pl.col("ib").era.div_if_pos("at"),
+        mtb=pl.col("mkt_cap").era.div_if_pos("ceq"),
+        special_items=(
+            pl.col("spi").fill_null(0).era.div_if_pos("at")
+        ),
+        fas133=pl.col("aocidergl") != 0,
+        fas157=pl.col("tfva") != 0,
+    )
+    .filter(pl.col("mkt_cap") > 0)
+    .select(
+        "gvkey", "iid", "datadate", "mkt_cap", "size",
+        "roa", "mtb", "special_items", "fas133", "fas157"
+    )
+    .with_columns(eomonth=pl.col("datadate").dt.month_end())
+)
+```
+
+```{python}
+#| include: false
+ccm_link = (
+    load_parquet("ccmxpf_lnkhist", "crsp")
+    .filter(
+        pl.col("linktype").is_in(["LC", "LU", "LS"]),
+        pl.col("linkprim").is_in(["C", "P"])
+    )
+    .with_columns(linkenddt=pl.col("linkenddt")
+                  .fill_null(pl.col("linkenddt").max()))
+    .rename({"lpermno": "permno", "liid": "iid"})
+)
+
+filing_permnos = (
+    filing_10k_merged
+    .join(ccm_link, on=["gvkey", "iid"], how="inner")
+    .filter(pl.col("filing_date")
+            .is_between(pl.col("linkdt"),
+                        pl.col("linkenddt")))
+    .select("gvkey", "iid", "filing_date", "permno")
+    .unique()
+)
+
+event_dates = (
+    get_event_dates(
+        data=filing_permnos.select(
+            pl.col("permno"),
+            pl.col("filing_date").alias("event_date"),
+        ).unique(),
+        permno="permno",
+        event_date="event_date",
+        win_start=-20,
+        win_end=20,
+    )
+    .rename({"event_date": "filing_date"})
+    .join(filing_permnos,
+          on=["permno", "filing_date"], how="inner")
+)
+```
+
+```{python}
+#| include: false
+trading_dates = (
+    get_trading_dates(load_parquet("dsi", "crsp"))
+    .sort("date")
+)
+```
+
+```{python}
+#| include: false
+first_year, last_year = (
+    filing_10k_merged
+    .select(
+        first_year = pl.col("filing_date").dt.year().min() - 1,
+        last_year = pl.col("filing_date").dt.year().max() + 1,
+    )
+    .collect()
+    .row(0)
+)
+
+liquidity = (
+    load_parquet("dsf", "crsp")
+    .filter(
+        pl.col("date").dt.year().is_between(
+            first_year, last_year
+        )
+    )
+    .with_columns(cs.decimal().cast(pl.Float64))
+    .with_columns(
+        pl.col("prc").abs(),
+        (pl.col("vol") * pl.col("prc").abs()).alias("vol_val"),
+    )
+    .with_columns(
+        spread=(
+            (pl.col("ask") - pl.col("bid"))
+            .era.div_if_pos("prc")
+        ),
+        illiq=(
+            pl.col("ret").abs()
+            .era.div_if_pos("vol_val")
+        ),
+    )
+    .with_columns(
+        spread=pl.col("spread") * 100,
+        illiq=pl.col("illiq") * 1e6,
+    )
+    .filter(pl.all_horizontal(
+        pl.col("spread", "illiq").is_not_null()))
+    .select("permno", "date", "spread", "illiq")
+)
+```
+
+```{python}
+#| include: false
+liquidity_merged = (
+    event_dates
+    .join_where(
+        liquidity,
+        pl.col("permno") == pl.col("permno_right"),
+        pl.col("date").is_between(pl.col("start_date"),
+                                  pl.col("end_date")),
+    )
+    .drop("permno_right")
+    .join(
+        trading_dates.rename(
+            {"date": "filing_date", "td": "filing_td"}
+        ),
+        on="filing_date",
+        how="inner",
+    )
+    .join(trading_dates, on="date", how="inner")
+    .with_columns(rel_td=pl.col("td") - pl.col("filing_td"))
+    .select(
+        "gvkey", "iid", "permno", "filing_date",
+        "rel_td", "spread", "illiq"
+    )
+)
+```
+
+```{python}
+#| include: false
+complexity = (
+    filing_10k_merged
+    .with_columns(year=pl.col("filing_date").dt.year())
+    .with_columns(
+        complex_q5=pl.col("grossfilesize")
+                   .era.ntile(5).over("year")
+    )
+)
+```
+
+```{python}
+#| include: false
+complete_cases = (
+    liquidity_merged
+    .filter(pl.col("rel_td") < 0)
+    .group_by("gvkey", "iid", "filing_date")
+    .agg(pl.len().alias("num_obs"))
+    .filter(pl.col("num_obs") == 20)
+    .select("gvkey", "iid", "filing_date")
+)
+```
+
+```{python}
+#| include: false
+with ptime():
+    plot_data = (
+        complexity
+        .join(
+            liquidity_merged,
+            on=["gvkey", "iid", "filing_date"],
+            how="inner",
+        )
+        .join(complete_cases,
+              on=["gvkey", "iid", "filing_date"],
+              how="inner")
+        .with_columns(
+            pl.col("spread", "illiq")
+            .era.ntile(10)
+            .over("year")
+            .name.suffix("_decile")
+        )
+        .group_by("rel_td", "complex_q5")
+        .agg(
+            pl.col("spread_decile", "illiq_decile")
+            .mean()
+            .name.replace("_decile", ""),
+            pl.len().alias("num_obs"),
+        )
+        .unpivot(
+            index=["rel_td", "complex_q5", "num_obs"],
+            on=["spread", "illiq"],
+            variable_name="measure",
+            value_name="value",
+        )
+        .with_columns(pl.col("complex_q5").cast(pl.String))
+        .collect()
+    )
+```
+
+```{python}
 #| echo: false
 #| fig-cap: "Behaviour of illiquidity around 10-K filing dates by complexity quintile"
+#| fig-alt: "Plots of illiquidity measures around 10-K filing dates by complexity quintile."
 labels_df = (
     plot_data
     .sort("rel_td")
@@ -411,7 +693,8 @@ labels_df = (
 
 (
     plot_data
-    .ggplot(aes(x="rel_td", y="value", color="complex_q5", group="complex_q5"))
+    .ggplot(aes(x="rel_td", y="value",
+                color="complex_q5", group="complex_q5"))
     .geom_line()
     .geom_label(
         data=labels_df,
@@ -419,12 +702,42 @@ labels_df = (
         show_legend=False,
     )
     .facet_wrap("~ measure")
+    .theme_bw()
     .add_theme(legend_position="none")
 )
 ```
 
 ```{python}
+#| include: false
+reg_data_glms = (
+    vdis_df
+    .join(filing_10k_merged, on=["acc_num", "gvkey", "iid", "cik"])
+    .join(compustat, on=["gvkey", "iid", "eomonth"])
+    .with_columns(pl.col("grossfilesize").log().name.prefix("ln_"))
+    .collect()
+)
+```
+
+```{python}
+#| include: false
+#| warning: false
+controls = ["mkt_cap", "size", "roa", "mtb", "special_items"]
+model = "vdis_p1y ~ " + " + ".join(["ln_grossfilesize", *controls])
+
+fm_ols = sp.feols(model, data=reg_data_glms, vcov="iid")
+fm_fe = sp.feols(
+    model + " | gvkey + iid",
+    data=reg_data_glms,
+    vcov="iid",
+    fixef_rm="singleton",
+)
+fm_pois = sp.poisson(model, data=reg_data_glms, robust="HC0")
+```
+
+```{python}
+#| label: tbl-gst-tab-3
 #| echo: false
+#| warning: false
 #| tbl-cap: "Financial statement complexity and voluntary disclosure"
 sp.regtable(
     fm_ols, fm_fe, fm_pois,
