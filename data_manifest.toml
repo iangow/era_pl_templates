@@ -3,102 +3,43 @@
 # The `[chapters]` lists cover individual tables named in `load_parquet(...)`.
 # They exclude file patterns such as `sec_index_*` for indexes the chapter downloads.
 # Run `uv run scripts/download_wrds_tables.py --scan` to check the lists after edits.
-# Tables under `[wrds]` that no chapter lists are read inside `era_pl` helpers.
+# The full download also includes tables not named in individual templates.
 
-# Tables downloaded from WRDS with db2pq, in download order.
-# `kwargs` are passed to `db2pq.wrds_update_pq`.
+# Each group is one db2pq update command. Column types apply to a single table.
+[[wrds]]
+tables = ["crsp.ccmxpf_lnkhist"]
+options = ["--col-type", "lpermno=int32", "--col-type", "lpermco=int32"]
 
 [[wrds]]
-schema = "crsp"
-table = "ccmxpf_lnkhist"
-kwargs = { col_types = { lpermno = "int32", lpermco = "int32" } }
+tables = [
+    "crsp.stocknames",
+    "crsp.dsi",
+    "crsp.comphist",
+    "crsp.dsedelist",
+    "crsp.dseexchdates",
+    "crsp.dsedist",
+    "crsp.msi",
+    "crsp.mse",
+    "crsp.msf",
+    "crsp.erdport1",
+    "crsp.dsf",
+    "ff.factors_daily",
+    "comp.company",
+    "comp.funda",
+    "comp.funda_fncd",
+    "comp.fundq",
+    "comp.r_auditors",
+    "comp.idx_daily",
+    "comp.aco_pnfnda",
+    "compseg.seg_customer",
+    "compseg.names_seg",
+]
 
-[[wrds]]
-schema = "crsp"
-table = "stocknames"
+# Additional tables read inside era_pl, invisible to --scan.
+[helpers]
+pead = ["crsp.dsi"]  # get_trading_dates() and get_annc_dates()
 
-[[wrds]]
-schema = "crsp"
-table = "dsi"
-
-[[wrds]]
-schema = "crsp"
-table = "comphist"
-
-[[wrds]]
-schema = "crsp"
-table = "dsedelist"
-
-[[wrds]]
-schema = "crsp"
-table = "dseexchdates"
-
-[[wrds]]
-schema = "crsp"
-table = "dsedist"
-
-[[wrds]]
-schema = "crsp"
-table = "msi"
-
-[[wrds]]
-schema = "crsp"
-table = "mse"
-
-[[wrds]]
-schema = "crsp"
-table = "msf"
-
-[[wrds]]
-schema = "crsp"
-table = "erdport1"
-
-[[wrds]]
-schema = "crsp"
-table = "dsf"
-
-[[wrds]]
-schema = "ff"
-table = "factors_daily"
-
-[[wrds]]
-schema = "comp"
-table = "company"
-
-[[wrds]]
-schema = "comp"
-table = "funda"
-
-[[wrds]]
-schema = "comp"
-table = "funda_fncd"
-
-[[wrds]]
-schema = "comp"
-table = "fundq"
-
-[[wrds]]
-schema = "comp"
-table = "r_auditors"
-
-[[wrds]]
-schema = "comp"
-table = "idx_daily"
-
-[[wrds]]
-schema = "comp"
-table = "aco_pnfnda"
-
-[[wrds]]
-schema = "compseg"
-table = "seg_customer"
-
-[[wrds]]
-schema = "compseg"
-table = "names_seg"
-
-# chapter = tables it loads with load_parquet(). An empty list means the
-# chapter runs with no local Parquet data.
+# Tables each chapter loads directly with load_parquet().
 [chapters]
 "py-intro" = []
 "reg-basics" = []

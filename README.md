@@ -173,86 +173,44 @@ The search for `.env` starts in the working directory and continues up through i
 
 ### Step 7: Get data from WRDS
 
-The code in the book and the templates expect local Parquet versions of a small set of WRDS tables.
-Those files can be created with [`db2pq`](https://iangow.github.io/db2pq/), which is installed as part of the project environment.
-
-> [!NOTE]
-> The time to download the data will depend a great deal on the speed of your internet connection and your "distance" from the WRDS server.
-> On a fast connection in the northeastern United States, the script can take as little as ten minutes to run.
-> From the other side of the world (e.g., New Zealand) with modest internet and older hardware, the script might take a couple of hours.
-> So this is probably something you want to do when you have a fast connection (e.g., a wired internet connection at a university).
-
-After creating `.env`, run the following command from a terminal in the project root:
+One [script](scripts/download_wrds_tables.py) downloads all the WRDS tables used in the book.
+It uses the [`db2pq` command-line interface](https://iangow.github.io/db2pq/cli.html) installed in Step 3.
+From a terminal in the project root, first check your data directory and WRDS settings.
 
 ```bash
-uv run python
+uv run db2pq doctor
+```
+
+If `wrds_pgpass_entry` is `False`, run the following command once.
+It prompts for your WRDS PostgreSQL password and saves it in your [PostgreSQL password file](https://iangow.github.io/db2pq/authentication.html).
+The download command itself never prompts for a password.
+
+```bash
+uv run python -c "from db2pq.credentials import ensure_wrds_credentials; ensure_wrds_credentials()"
 ```
 
 If you already use the R edition, you can point `DATA_DIR` at the same Parquet repository.
-The code below updates those files, so use a working copy if you want to preserve a particular data vintage.
+The download updates older files, so use a working copy or set `DB2PQ_ARCHIVE=1` in `.env` to keep previous versions.
 
-Then, at the Python prompt, run:
-
-```python
-from db2pq import wrds_update_pq
-
-# CRSP
-wrds_update_pq('ccmxpf_lnkhist', 'crsp', 
-               col_types={'lpermno': 'int32',
-                          'lpermco': 'int32'})
-wrds_update_pq('stocknames', 'crsp')
-wrds_update_pq('dsi', 'crsp')
-wrds_update_pq('comphist', 'crsp')
-wrds_update_pq('dsedelist', 'crsp') 
-wrds_update_pq('dseexchdates', 'crsp', force=True)
-wrds_update_pq('dsedist', 'crsp')
-wrds_update_pq('msi', 'crsp')
-wrds_update_pq('mse', 'crsp')
-wrds_update_pq('msf', 'crsp')
-wrds_update_pq('erdport1', 'crsp')
-wrds_update_pq('dsf', 'crsp')
-
-# Fama-French library
-wrds_update_pq('factors_daily', 'ff')
-
-# Compustat
-wrds_update_pq('company', 'comp')
-wrds_update_pq('funda', 'comp')
-wrds_update_pq('funda_fncd', 'comp')
-wrds_update_pq('fundq', 'comp')
-wrds_update_pq('r_auditors', 'comp')
-wrds_update_pq('idx_daily', 'comp')
-wrds_update_pq('aco_pnfnda', 'comp')
-
-# compseg
-wrds_update_pq('seg_customer', 'compseg')
-wrds_update_pq('names_seg', 'compseg')
-```
-
-If you prefer a script instead of entering Python interactively, run:
+To download or update all the tables in [`data_manifest.toml`](data_manifest.toml), run
 
 ```bash
 uv run scripts/download_wrds_tables.py
 ```
 
-The script reads its table list from [`data_manifest.toml`](data_manifest.toml), which also records the tables each template uses.
-To download the tables for one chapter only, or to see what is missing without connecting to WRDS, run:
+If you already have the files, add `--check` to see whether any are missing or unreadable.
+To preview the destinations, add `--dry-run` instead.
+Both options work without connecting to WRDS.
 
-```bash
-uv run scripts/download_wrds_tables.py --chapter pead
-uv run scripts/download_wrds_tables.py --check
-```
+> [!NOTE]
+> The time to download all the tables will depend a great deal on the speed of your internet connection and your "distance" from the WRDS server.
+> On a fast connection in the northeastern United States, the script can take as little as ten minutes to run.
+> From the other side of the world (e.g., New Zealand) with modest internet and older hardware, the script might take a couple of hours.
+> So this is probably something you want to do when you have a fast connection (e.g., a wired internet connection at a university).
 
 ### Beyond OLS
 
-The application in [Chapter 23](glms.qmd) uses four WRDS tables.
-To check whether you already have them, run
-
-```bash
-uv run scripts/download_wrds_tables.py --check --chapter glms
-```
-
-If needed, use `uv run scripts/download_wrds_tables.py --chapter glms` to download them.
+Step 7 covers all the WRDS data for [Chapter 23](glms.qmd).
 The chapter itself downloads the Loughran-McDonald 10X Summaries and any missing quarterly SEC indexes.
 Before running it, add a line such as `USER_AGENT="Your organization your_name@example.org"` to `.env`, substituting your own details.
 You can rerun the chapter after an interruption. It reuses the Parquet files already saved.
@@ -263,6 +221,8 @@ in your browser. Save the file as `glms/lm_10x_summary.csv` under `DATA_DIR` and
 If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
 
 ### Troubleshooting
+
+If `db2pq` reports `unknown_source_date` for `crsp.dseexchdates`, you can bypass the date check for that table with `uv run db2pq update crsp.dseexchdates --force --archive`.
 
 If Positron does not appear to use the correct Python interpreter, run the following in Positron's Python console:
 
