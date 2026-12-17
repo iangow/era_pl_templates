@@ -589,17 +589,13 @@ with ptime():
 #| include: false
 #| eval: false
 #| cache: true
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
-optim_ada = adaboost_results.filter(pl.col("auc") == pl.col("auc").max())
-```
-
-```{python}
-#| include: false
-#| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
-optim_ada
+# Run this cell if you ran the grid search above.
+best_ada = (
+    adaboost_results
+    .filter(pl.col("auc") == pl.col("auc").max())
+    .select("size", "learn_rate", "maxdepth")
+    .row(0, named=True)
+)
 ```
 
 ```{python}
@@ -642,17 +638,13 @@ rusboost_results.sort("auc", descending=True).head()
 #| include: false
 #| eval: false
 #| cache: true
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
-optim_rus = rusboost_results.filter(pl.col("auc") == pl.col("auc").max())
-```
-
-```{python}
-#| include: false
-#| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
-optim_rus
+# Run this cell if you ran the grid search above.
+best_rus = (
+    rusboost_results
+    .filter(pl.col("auc") == pl.col("auc").max())
+    .select("size", "learn_rate", "maxdepth", "ir")
+    .row(0, named=True)
+)
 ```
 
 ```{python}
@@ -771,15 +763,8 @@ def fit_test(
 ```{python}
 #| include: false
 #| eval: true
+# Skip this assignment if you obtained best_ada from the grid search.
 best_ada = {"size": 30, "learn_rate": 0.1, "maxdepth": 7}
-best_rus = {"size": 300, "learn_rate": 0.1, "maxdepth": 15, "ir": 2}
-```
-
-```{python}
-#| include: false
-#| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-optim_ada
 ```
 
 ```{python}
@@ -787,23 +772,16 @@ optim_ada
 #| eval: false
 #| cache: true
 results_ada = [
-    fit_test(
-        x=year,
-        features=features,
-        size=int(best_ada["size"]),
-        rus=False,
-        learn_rate=float(best_ada["learn_rate"]),
-        maxdepth=int(best_ada["maxdepth"]),
-    )
+    fit_test(x=year, features=features, rus=False, **best_ada)
     for year in test_years
 ]
 ```
 
 ```{python}
 #| include: false
-#| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-optim_rus
+#| eval: true
+# Skip this assignment if you obtained best_rus from the grid search.
+best_rus = {"size": 300, "learn_rate": 0.1, "maxdepth": 15, "ir": 2}
 ```
 
 ```{python}
@@ -811,15 +789,7 @@ optim_rus
 #| eval: false
 #| cache: true
 results_rus = [
-    fit_test(
-        x=year,
-        features=features,
-        size=int(best_rus["size"]),
-        rus=True,
-        ir=float(best_rus["ir"]),
-        learn_rate=float(best_rus["learn_rate"]),
-        maxdepth=int(best_rus["maxdepth"]),
-    )
+    fit_test(x=year, features=features, rus=True, **best_rus)
     for year in test_years
 ]
 ```
