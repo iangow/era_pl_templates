@@ -6,7 +6,7 @@ requires-python = ">=3.11,<3.14"
 dependencies = [
     "altair>=6.0.0",
     "db2pq==0.4.1",
-    "era-py[polars,tables,wrds]==0.0.41",
+    "era-py[polars,tables,wrds]==0.0.42",
     "great-tables",
     "imbalanced-learn>=0.14.1",
     "ipykernel",
@@ -22,7 +22,7 @@ dependencies = [
     "pdfplumber",
     "plotnine>=0.15.9",
     "plotnine-polars>=0.2.1",
-    "polars[excel]>=2.1.0",
+    "polars[database,excel]>=2.2.0",
     "pyfixest>=0.40.1",
     "python-dotenv",
     "quarto",

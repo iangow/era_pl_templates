@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter templates · Empirical Research in Accounting</title>
+  <meta name="description" content="Run the code on your computer, write your responses in a Quarto template and make a PDF for class. A guide to the Python Polars edition.">
+  <link rel="stylesheet" href="guide.css?v=3">
+  <script defer src="guide.js?v=3"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://iangow.github.io/era_pl_book/">
+      <svg width="37" height="35" viewBox="0 0 38 34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 9Q12 4 2 6v22q9-2 17 2 8-4 17-2V6Q26 4 19 9v21"/>
+        <path d="M6 11q5-.5 9 1.5M6 16q5-.5 9 1.5M6 21q5-.5 9 1.5M23 12.5q4-2 9-1.5M23 17.5q4-2 9-1.5M23 22.5q4-2 9-1.5"/>
+      </svg>
+      <span>Empirical Research in Accounting<small>Python Polars edition</small></span>
+    </a>
+    <nav aria-label="Guide">
+      <a href="#setup">One-time setup</a>
+      <a href="#before-class">Before class</a>
+      <a href="#help">Help</a>
+      <a class="primary feedback" href="https://github.com/iangow/era_pl_templates/issues/new"
+         title="Report an issue or suggest an improvement on GitHub" aria-describedby="feedback-note">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/>
+          <path d="M8 9h8M8 13h5"/>
+        </svg>
+        Give feedback
+      </a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Chapter templates</h1>
+    <p>Open the template alongside the chapter. Run the code on your computer and write your own answers to the questions.
+      Then turn your work into a PDF to submit before class.</p>
+    <div class="actions">
+      <a class="primary" href="https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>
+        Download all templates (ZIP)
+      </a>
+      <a href="#setup">Set up your computer ↓</a>
+    </div>
+    <p class="muted">Download once. Use the same folder for the whole book.</p>
+  </div>
+
+  <div class="sidebar">
+    <aside id="chapter" aria-label="Chapter guide">
+      <label for="choice">Find your chapter</label>
+      <!-- Refresh data-tables with uv run scripts/check_data_manifest.py --write-guide. -->
+      <select id="choice" disabled>
+        <optgroup label="Foundations">
+          <option value="py-intro">2. The basics of data analysis</option>
+          <option value="reg-basics">3. Regression fundamentals</option>
+          <option value="causal-inf">4. Causal inference</option>
+          <option value="stat-inf">5. Statistical inference</option>
+          <option value="fin-state" data-tables="comp.company comp.funda comp.fundq">6. Financial statements: A first look</option>
+          <option value="identifiers" data-tables="comp.funda comp.fundq crsp.ccmxpf_lnkhist crsp.dsf crsp.dsi crsp.msf crsp.msi crsp.stocknames">7. Linking databases</option>
+          <option value="fin-state-reprise" data-tables="comp.company comp.funda">8. Financial statements: A second look</option>
+          <option value="web-data">9. Importing data</option>
+        </optgroup>
+        <optgroup label="Capital Markets Research">
+          <option value="ffjr" data-tables="crsp.dsedist crsp.msf crsp.msi crsp.stocknames">10. FFJR</option>
+          <option value="bb68" data-tables="comp.funda comp.fundq crsp.ccmxpf_lnkhist crsp.msf crsp.msi crsp.stocknames">11. Ball and Brown (1968)</option>
+          <option value="beaver68" data-tables="comp.fundq crsp.ccmxpf_lnkhist crsp.dsf crsp.dsi crsp.stocknames">12. Beaver (1968)</option>
+          <option value="event-studies" data-tables="comp.idx_daily crsp.dsf crsp.dsi crsp.stocknames">13. Event studies</option>
+          <option value="pead" data-tables="comp.company comp.funda comp.fundq crsp.ccmxpf_lnkhist crsp.dsedelist crsp.dsf crsp.dsi crsp.erdport1">14. Post-earnings announcement drift</option>
+          <option value="accruals" data-tables="comp.company comp.funda crsp.ccmxpf_lnkhist crsp.msf">15. Accruals</option>
+          <option value="earnings-mgt" data-tables="comp.company comp.funda">16. Earnings management</option>
+        </optgroup>
+        <optgroup label="Causal Inference">
+          <option value="natural">17. Natural experiments</option>
+          <option value="mechanisms">18. Causal mechanisms</option>
+          <option value="natural-revisited" data-tables="comp.funda crsp.ccmxpf_lnkhist crsp.dseexchdates crsp.dsf crsp.mse crsp.msf crsp.stocknames">19. Natural experiments revisited</option>
+          <option value="iv">20. Instrumental variables</option>
+          <option value="panel-data" data-tables="comp.funda compseg.names_seg compseg.seg_customer">21. Panel data</option>
+          <option value="rdd" data-tables="comp.funda crsp.ccmxpf_lnkhist crsp.dsf ff.factors_daily">22. Regression discontinuity designs</option>
+        </optgroup>
+        <optgroup label="Additional Topics">
+          <option value="glms" data-tables="comp.funda crsp.ccmxpf_lnkhist crsp.dsf crsp.dsi">23. Beyond OLS</option>
+          <option value="extreme-vals" data-tables="comp.funda">24. Extreme values and sensitivity analysis</option>
+          <option value="psm" data-tables="comp.company comp.funda comp.r_auditors">25. Matching</option>
+          <option value="prediction" data-tables="comp.funda">26. Prediction</option>
+        </optgroup>
+      </select>
+      <noscript>These details are for Chapter 2. See the <a href="https://github.com/iangow/era_pl_templates#templates">full list of files</a> for other chapters.</noscript>
+      <div aria-live="polite">
+        <dl>
+          <dt>Open in Positron</dt><dd><code data-file>py-intro.qmd</code></dd>
+          <dt>Check before submitting</dt><dd><code data-pdf>py-intro.pdf</code></dd>
+        </dl>
+        <p id="data-note">No WRDS data needed.</p>
+        <div id="data-link" hidden>
+          <a href="#data-step">Check the WRDS tables ↓</a>
+          <pre data-command="check"></pre>
+        </div>
+        <p id="extra" hidden></p>
+        <p id="sec-link" hidden><a href="#sec">Set up SEC access for the application ↓</a></p>
+        <a id="read" href="https://iangow.github.io/era_pl_book/py-intro.html">Read Chapter 2 ↗</a>
+      </div>
+      <div id="ai">
+        <h3>Help from an AI assistant</h3>
+        <p id="prompt">Help me set up the Chapter <span id="number">2</span> template on my computer using <a href="https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md">https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md</a></p>
+        <button data-copy="prompt" aria-live="polite">Copy Chapter 2 request</button>
+        <p class="muted">Follow your course's AI policy. Keep passwords, <code>.env</code> and licensed data private.</p>
+      </div>
+    </aside>
+
+    <aside id="all-data" aria-labelledby="all-title">
+      <h2 id="all-title">Get data for all chapters</h2>
+      <p>Prefer to get the book's WRDS tables in one go? After the <a href="#download">one-time WRDS setup</a>, run this in Positron's Terminal.</p>
+      <pre>uv run era-data fetch</pre>
+      <p>Only missing tables are downloaded. You can use <code>uv run era-data check</code> to check all your local files.</p>
+    </aside>
+  </div>
+
+  <div class="guide">
+    <section id="setup">
+      <h2>One-time setup</h2>
+      <p>Start by making a PDF for Chapter 2. You can leave the data setup until you reach a chapter that uses <a href="https://iangow.github.io/era_pl_book/intro.html#tbl-data-vintages">WRDS tables</a>.</p>
+      <details id="first-pdf">
+        <summary>Set up Positron and make your first PDF</summary>
+        <ol>
+          <li><h3>Download and unzip the folder</h3>
+            <p><a href="https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip">Download the ZIP file</a> and extract it somewhere you keep your coursework.
+            On Windows, choose <strong>Extract All</strong>.
+            Keep the files together. If you have already started writing answers, keep that folder separate from any new download.</p>
+          </li>
+          <li><h3>Install two tools</h3>
+            <p><a href="https://positron.posit.co/download.html">Positron</a> is where you edit and run the templates.
+            It comes with <a href="https://positron.posit.co/quarto.html">Quarto</a>, which makes the PDFs.
+            <a href="https://docs.astral.sh/uv/getting-started/installation/">Install uv</a> to get Python and the packages used in the book.</p>
+            <details>
+              <summary>How do I install uv?</summary>
+              <p>On <strong>Windows</strong>, open PowerShell and run</p>
+              <pre>winget install --id=astral-sh.uv -e</pre>
+              <p>On <strong>macOS or Linux</strong>, open Terminal and run</p>
+              <pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre>
+              <p>If Positron is already open, quit and reopen it after the installation.</p>
+            </details>
+          </li>
+          <li><h3>Open the folder in Positron</h3>
+            <p>Choose <strong>File → Open Folder</strong>. Select the unzipped folder that contains both <code>pyproject.toml</code> and <code>py-intro.qmd</code>.</p>
+            <p>Choose <strong>Terminal → New Terminal</strong>. In the <strong>Terminal</strong> tab, type this command and press Enter.</p>
+            <pre>uv sync</pre>
+            <p>Wait for the installation to finish. If prompted to choose Python, select the interpreter in this folder's <code>.venv</code>.</p>
+          </li>
+          <li><h3>Make your first PDF</h3>
+            <p>Open <code>py-intro.qmd</code> in Positron. Replace <code>Put your name here</code> with your name, save and click <strong>Preview</strong>.
+            The first run can take a little while.</p>
+            <p>Look for your name and a figure showing the market capitalization of Australian banks on the first page of <code>py-intro.pdf</code>.
+            Once you see them, you can <a href="#before-class">start work on a chapter</a>.</p>
+          </li>
+        </ol>
+      </details>
+      <details id="download">
+        <summary>I need to download data from WRDS</summary>
+        <p>You'll need a WRDS account. In Positron, open your templates folder.
+        Create a new text file in the same folder as <code>pyproject.toml</code> and save it as <code>.env</code>.
+        If you already have a <code>.env</code> file, add only the lines that are missing.</p>
+        <p>For a new file, copy these two lines. Replace <code>your_wrds_username</code> with your own WRDS username and save the file.</p>
+        <pre>DATA_DIR=./data
+WRDS_ID=your_wrds_username</pre>
+        <p>The first line tells the downloader to create a folder called <code>data</code> inside your templates folder.
+        You can leave that line as it is on Windows, macOS or Linux.</p>
+        <p>Choose <strong>Terminal → New Terminal</strong> in Positron and run</p>
+        <pre>uv run era-data setup</pre>
+        <p>If prompted, enter your WRDS PostgreSQL password in the terminal. Keep it out of <code>.env</code>.
+        This step saves your password for future downloads.</p>
+        <p>Now <a href="#all-data">get the data for all chapters</a> or <a href="#before-class">get just the tables for your chapter</a>.
+        You only need to do this setup once.</p>
+      </details>
+      <details id="local">
+        <summary>I already have the data on my computer</summary>
+        <p>Open the same templates folder you used when you downloaded the data.
+        <a href="#chapter">Choose your chapter</a> and run the check shown in the chapter box in Positron's Terminal.
+        You can do this without connecting to WRDS.</p>
+        <p>If the check looks in the wrong folder, run</p>
+        <pre>uv run era-data folder</pre>
+        <p>Choose the <code>data</code> folder from your earlier download. Confirm the change and repeat the check.</p>
+      </details>
+      <details id="sec" hidden>
+        <summary>Chapter 23 only · Identify yourself to the SEC</summary>
+        <p>For the application in <em>Beyond OLS</em>, add this line to <code>.env</code>, substituting your organization and email address.</p>
+        <pre>USER_AGENT="Your organization your_name@example.org"</pre>
+        <p>The template downloads the 10X Summaries and SEC indexes separately.
+        See the <a href="https://github.com/iangow/era_pl_templates#beyond-ols">Chapter 23 instructions</a> if a download is interrupted.</p>
+      </details>
+    </section>
+
+    <section id="before-class">
+      <h2>Before each class</h2>
+      <p><a href="#chapter">Choose the assigned chapter</a> to see which files you'll need.</p>
+      <ol>
+        <li><h3>Open the template for the assigned chapter</h3>
+          <p>In Positron, open <code data-file>py-intro.qmd</code> from your templates folder.
+          Replace <code>Put your name here</code> near the top with your name and save the file.</p>
+        </li>
+        <li id="data-step" hidden>
+          <h3>Check the data for <span id="scope">this chapter</span></h3>
+          <p id="tables-intro"></p>
+          <ul id="tables" aria-labelledby="tables-intro"></ul>
+          <p>See <a href="https://iangow.github.io/era_pl_book/intro.html#tbl-data-vintages">Table 1.1</a> for a description of each table.</p>
+          <p>If this is your first chapter using WRDS data, <a href="#download">set up downloads</a> once.
+          With your templates folder open in Positron, choose <strong>Terminal → New Terminal</strong> and run</p>
+          <pre data-command="check"></pre>
+          <p>If you have all the tables, continue to the next step. Otherwise, follow the instructions in the Terminal and repeat the check.</p>
+          <details id="missing">
+            <summary>What if the check can't find my files?</summary>
+            <p>If you <a href="#local">already downloaded the data</a>, check the folder first.
+            To download just the missing tables for this chapter, run</p>
+            <pre data-command="fetch"></pre>
+            <p>If a file is unreadable, keep it and ask for help before replacing it.</p>
+          </details>
+        </li>
+        <li id="run-step"><h3>Run the code as you read</h3>
+          <p>Starting at the top of the template, use <strong>Run Cell</strong> in Positron to try the code as you read. Skip cells marked as optional.
+          Try changing a line and see what happens.
+          <span id="path-tip" hidden>Skip the example that sets <code>DATA_DIR</code> to a placeholder path. Your <code>.env</code> already points to the data.</span>
+          <span id="run-tip">If you jump ahead, <strong>Run Above</strong> runs all the earlier cells, including any slow ones.</span></p>
+        </li>
+        <li><h3>Write your own responses</h3>
+          <p>Under each assigned question, type your explanation on a new line outside any code block.
+          <span id="code-tip">Put any Python you want to show in the blank cell below the question.</span></p>
+          <details id="example">
+            <summary>Where do the code and my explanation go?</summary>
+            <p>Here is a practice question. The three backticks on the last line of the cell mark the end of the Python code.</p>
+            <div class="sample">
+              <div class="small">In the template</div>
+              <pre>What is the change in price from $40 to $42?
+
+```{python}
+#| include: true
+42 - 40
+```
+
+The price rose by two dollars.</pre>
+            </div>
+            <div class="sample paper">
+              <div class="small">In the PDF</div>
+              <p>What is the change in price from $40 to $42?</p>
+              <pre>42 - 40</pre>
+              <pre>2</pre>
+              <p>The price rose by two dollars.</p>
+            </div>
+          </details>
+        </li>
+        <li><h3>Check the PDF and submit it before class</h3>
+          <p>Save the template and click <strong>Preview</strong> in Positron.
+          Quarto runs the document and creates <code data-pdf>py-intro.pdf</code> in the same folder.
+          Open the PDF. Can you see your name, your answers and the results you refer to?</p>
+          <p>Submit the PDF as directed by your instructor. Keep <code data-file>py-intro.qmd</code> so you can revisit your work in class.
+          If you're working through the book on your own, keep both files together.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="help">
+      <h2>Help</h2>
+      <p id="feedback-note">Found a problem or have a suggestion?
+      <a class="feedback" href="https://github.com/iangow/era_pl_templates/issues/new">Give feedback on GitHub</a>.
+      You'll need a GitHub account. Reports are public, so leave out passwords, settings, licensed data and your answers.</p>
+      <details id="doctor"><summary>How can I check my WRDS settings?</summary>
+        <p>From the templates folder, run</p>
+        <pre>uv run era-data doctor</pre>
+        <p>The <code>data_dir</code> line tells you where the program is looking for your files.
+        You can <a href="#local">choose another folder</a> or type its path with <code>uv run era-data folder --manual</code>.</p>
+        <p>For downloads, look for <code>wrds_id_set</code> and <code>wrds_pgpass_entry</code>.
+        If either is false, review the <a href="#download">one-time WRDS setup</a>.
+        This checks local settings without testing your login or downloading anything.</p>
+      </details>
+      <details><summary>What if my AI assistant can't open the link?</summary>
+        <p>Open the <a href="https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md">setup instructions</a> and paste the text into the chat with your request.
+        You can also find them in <code>AGENTS.md</code> in your templates folder.
+        Leave your answers out of the chat.</p>
+      </details>
+      <details><summary>Positron can't find uv or pyproject.toml</summary>
+        <p>After installing uv, quit and reopen Positron. Check that <code>uv --version</code> works in the Terminal.
+        If <code>pyproject.toml</code> can't be found, reopen the folder that directly contains it and start a new terminal there.</p>
+      </details>
+      <details><summary>Preview fails or Python can't find a package</summary>
+        <p>Check that you chose the project's <code>.venv</code> in Positron. Run <code>uv sync</code> again in the Terminal.
+        If the Quarto command is available there, you can also try</p>
+        <pre id="render">uv run quarto render py-intro.qmd</pre>
+        <p>See <a href="https://github.com/iangow/era_pl_templates#troubleshooting">troubleshooting</a> for how to check which Python is running.</p>
+      </details>
+      <details><summary>My work runs in the console but is missing from the PDF</summary>
+        <p>Save the code in the template. Preview starts a new Python session, so a calculation typed only in the console is lost.
+        The book's setup code is often hidden with <code>#| include: false</code>.
+        Put your code in a response cell, usually marked <code>#| include: true</code>.
+        A cell marked <code>#| eval: false</code> is skipped during rendering.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="https://iangow.github.io/era_pl_book/">Read the book ↗</a>
+    <a href="https://github.com/iangow/era_pl_templates">Templates on GitHub</a>
+    <a href="https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026">Earlier 2026 edition</a>
+    <a href="https://github.com/iangow/far_templates">R edition</a>
+  </div>
+</footer>
+</body>
+</html>

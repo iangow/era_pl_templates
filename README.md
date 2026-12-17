@@ -1,15 +1,162 @@
-# Support page for *Empirical Research in Accounting: Tools and Methods*
+# Chapter templates for Empirical Research in Accounting
 
-This page provides support to readers of the [Python Polars edition of *Empirical Research in Accounting: Tools and Methods*](https://iangow.github.io/era_pl_book/).
+**[Start here](https://iangow.github.io/era_pl_templates/)** · [Download all templates (ZIP)](https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip) · [Read the book](https://iangow.github.io/era_pl_book/)
 
-If you started with the [2026 Python Polars edition](https://iangow.github.io/era_pl_book_2026/), use the [2026 templates and setup instructions](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026).
+These templates accompany the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
+Download the folder once and keep your work in it.
+You can also open `docs/index.html` in your browser from the unzipped folder.
 
-(For support for the [R edition](https://iangow.github.io/far_book/) of the book, please go [here](https://github.com/iangow/far_templates))
+## One-time setup
 
-This repository contains Quarto templates that readers of *Empirical Research in Accounting* can easily render into PDF documents.
-Each template is a slimmed-down, self-contained version of a book chapter with the focus on code that readers can run locally and exercises that readers can answer and submit.
+If your course permits AI help, you can ask an assistant to help you get set up.
+For example, paste this request, changing the chapter number as needed.
+
+> Help me set up the Chapter 2 template on my computer using https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md
+
+If the assistant can't open the link, paste [the instructions](AGENTS.md) into the chat.
+Keep passwords, `.env` and licensed data private.
+
+### Steps 1 to 5 · Make your first PDF
+
+1. [Download the ZIP file](https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip) and unzip it. Keep any previous work in a separate folder.
+2. Install [Positron](https://positron.posit.co/download.html) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+3. In Positron, choose **File → Open Folder** and select the folder containing `pyproject.toml` and `py-intro.qmd`.
+4. Choose **Terminal → New Terminal** and run `uv sync`. If asked to select Python, choose this folder's `.venv`.
+5. Open `py-intro.qmd`, enter your name, save and click **Preview**.
+   Look for your name and a plot of Australian banks on the first page of `py-intro.pdf`.
+
+**You can stop here for Chapters 2–5, 9, 17, 18 and 20.**
+These templates use no WRDS tables. Chapter 9 needs an internet connection.
+
+### Step 6: Set up WRDS downloads
+
+In Positron, create a text file called `.env` in the same folder as `pyproject.toml`.
+Copy these two lines, replace `your_wrds_username` with your WRDS username and save the file.
+If you already have a `.env` file, add only the lines that are missing.
+
+```env
+DATA_DIR=./data
+WRDS_ID=your_wrds_username
+```
+
+Leave the first line as it is. The downloader will create a folder called `data` in your templates folder.
+Choose **Terminal → New Terminal** in Positron and run
+
+```bash
+uv run era-data setup
+```
+
+If prompted, enter your WRDS PostgreSQL password in the terminal.
+It is saved in your [PostgreSQL password file](https://iangow.github.io/db2pq/authentication.html).
+Keep passwords out of `.env`. This step doesn't download any tables.
+
+### Step 7: Get data from WRDS
+
+To [get the WRDS tables for all chapters](https://iangow.github.io/era_pl_templates/#all-data), run
+
+```bash
+uv run era-data fetch
+```
+
+This downloads only missing tables. Allow time for the first download.
+If you prefer to get the data one chapter at a time, skip this command and use the chapter instructions below.
+
+### I already have the data on my computer
+
+Open the same templates folder you used for your earlier downloads and keep your existing `.env`.
+You can skip Steps 6 and 7 and [check the files for your chapter](#before-each-class) without connecting to WRDS.
+If the check looks in the wrong folder, run `uv run era-data folder`.
+Choose the `data` folder from your earlier download, confirm the change and repeat the check.
+
+### Beyond OLS
+
+The whole-book download includes all the WRDS data for [Chapter 23](glms.qmd).
+The chapter itself downloads the Loughran-McDonald 10X Summaries and any missing quarterly SEC indexes.
+Before running it, add a line such as `USER_AGENT="Your organization your_name@example.org"` to `.env`, substituting your own details.
+You can rerun the chapter after an interruption. It reuses the Parquet files already saved.
+
+If Google Drive limits downloads, try again later or download the
+[1993–2023 CSV](https://drive.google.com/file/d/1puReWu4AMuV0jfWTrrf8IbzNNEU6kfpo/view)
+in your browser. Save the file as `glms/lm_10x_summary.csv` under `DATA_DIR` and rerun the chapter.
+If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
+
+## Before each class
+
+1. Find the assigned chapter in the [guide](https://iangow.github.io/era_pl_templates/#chapter) and open its `.qmd` file in Positron.
+   Replace `Put your name here` with your name.
+2. If your chapter uses WRDS data, check the local files in Positron's Terminal.
+   For example, for Chapter 22 run `uv run era-data check --chapter rdd`.
+   If any tables are missing, follow the instructions in the terminal and repeat the check.
+   If a file is unreadable, keep it and ask for help before replacing it.
+3. Read the chapter and run its code on your computer.
+   Write your answers under the questions. Put Python in the blank code cells and prose outside them.
+4. Save the file and click **Preview**. Check your name, answers and results in the PDF.
+   Submit the PDF as directed by your instructor and keep the `.qmd` file for class.
+
+### Checking and updating data
+
+The [Get data for all chapters](https://iangow.github.io/era_pl_templates/#all-data) shortcut works regardless of the chapter you select.
+Use `uv run era-data check` to inspect all the files offline.
+Use `uv run era-data update` to refresh older tables as well as download missing ones.
+Set `DB2PQ_ARCHIVE=1` in `.env` to keep previous versions.
+Use `--chapter` with `check`, `fetch` or `update` to select a chapter.
+Add `--dry-run` to `fetch` or `update` to preview downloads offline.
+
+### Troubleshooting
+
+Run `uv run era-data doctor` to check the data folder, WRDS username setting and password file entry offline.
+This gives the same report as `db2pq doctor`. Only a connection to WRDS can confirm your login.
+
+If `db2pq` reports `unknown_source_date` for `crsp.dseexchdates`, check your existing file first.
+To replace it and archive the previous version, run `uv run db2pq update crsp.dseexchdates --force --archive`.
+
+If Positron does not appear to use the correct Python interpreter, run the following in Positron's Python console:
+
+```python
+import sys
+sys.executable
+```
+
+You should see a path ending in `.venv/bin/python` on macOS or Linux, or `.venv\Scripts\python.exe` on Windows.
+
+Positron may label the interpreter using the project name from [`pyproject.toml`](pyproject.toml), such as `era-pl-templates`, even when it is correctly using the `.venv` in your own folder.
+
+If Positron's preview does not use the Python interpreter in `.venv`, you can render from the terminal instead.
+For example, on macOS or Linux:
+
+```bash
+QUARTO_PYTHON=./.venv/bin/python uv run quarto preview py-intro.qmd
+```
+
+On Windows PowerShell, use:
+
+```powershell
+$env:QUARTO_PYTHON = ".venv\Scripts\python.exe"
+uv run quarto preview py-intro.qmd
+```
+
+### Optional: Work with Jupyter instead of Positron
+
+If you use another editor, install Quarto from <https://quarto.org/docs/get-started/>.
+
+If you prefer to work with a notebook instead of editing the Quarto source directly, run the following command from a terminal in the project root:
+
+```bash
+uv run quarto convert py-intro.qmd
+```
+
+This command creates `py-intro.ipynb` in the project root.
+
+You can then open the notebook in JupyterLab with:
+
+```bash
+uv run jupyter lab py-intro.ipynb
+```
 
 ## Templates
+
+<details>
+<summary>See all 25 template filenames by part</summary>
 
 ### Part I: Foundations
 
@@ -56,218 +203,14 @@ Each template is a slimmed-down, self-contained version of a book chapter with t
 | Matching | [psm.qmd](https://raw.githubusercontent.com/iangow/era_pl_templates/main/psm.qmd) |
 | Prediction | [prediction.qmd](https://raw.githubusercontent.com/iangow/era_pl_templates/main/prediction.qmd) |
 
-## Set-up instructions
-
-At a high level, the required set-up encompasses the following:
-
-1. Installing Python and the third-party packages used in the book.
-   Here I emphasize [`uv`](https://docs.astral.sh/uv/), "an extremely fast Python package and project manager" for its ease of use and speed.
-2. Installing an integrated development environment (IDE) to edit, interact with, and render code.
-   Here I lead with Positron, but suggest alternatives at the end of the document.
-3. Downloading WRDS data.
-   This is covered in Steps 6 and 7 below.
-   **You only need WRDS data starting from Chapter 6** of the book, so you could pause at Step 5 below and still cover Chapters 1--5 of the book (and also Chapters 17 and 18).
-   Note that you will need a WRDS ID to get the data from WRDS.
-
-### Step 1: Download the project
-
-[Download the templates (ZIP)](https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip) and unzip the file.
-The resulting folder should be named `era_pl_templates-main`.
-If you have already saved answers in an earlier set of templates, keep those files in a separate folder.
-
-You may rename this folder to something more meaningful for your own work, such as `era_homework`.
-You may also move the folder to any convenient location on your computer before opening it in Positron.
-
-### Step 2: Install the prerequisites
-
-Install the following tools before working with the template:
-
-1. `uv`
-2. Positron
-
-#### Install `uv`
-
-On macOS or Linux:
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-On Windows:
-
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-See the official installation instructions at <https://docs.astral.sh/uv/>.
-
-#### Install Positron
-
-Download Positron from <https://positron.posit.co/download.html> and install it using the normal steps for your operating system.
-
-### Step 3: Create the project environment
-
-Before opening the folder in Positron, open a terminal in the project root directory.
-This is the folder containing [`README.md`](README.md), [`pyproject.toml`](pyproject.toml), and [`py-intro.qmd`](py-intro.qmd).
-
-Create the project virtual environment and install the Python dependencies:
-
-```bash
-uv sync
-```
-
-This command creates a local `.venv` directory and installs the third-party Python packages listed in [`pyproject.toml`](pyproject.toml).
-We may update [`pyproject.toml`](pyproject.toml) after you download this repository to reflect changes to the required packages over time.
-If so, you can simply copy-paste the updated contents of [`pyproject.toml`](pyproject.toml) into your local copy and then run `uv sync` (as above) to update your local environment.
-
-### Step 4: Open the project in Positron
-
-After `uv sync` finishes:
-
-1. Start Positron.
-2. Choose `File` > `Open Folder...` (or the similar option shown on the welcome screen).
-3. Select the project folder.
-4. Open the folder.
-5. Open [`py-intro.qmd`](py-intro.qmd).
-
-You should now see files such as [`README.md`](README.md), [`pyproject.toml`](pyproject.toml), and [`py-intro.qmd`](py-intro.qmd) in the Positron file browser.
-
-Positron should detect and use the Python interpreter from this project's `.venv`.
-If it does not, see [Troubleshooting](#troubleshooting).
-
-### Step 5: Work with `py-intro.qmd` in Positron
-
-To work on [`py-intro.qmd`](py-intro.qmd) in Positron, complete the previous step to open `py-intro.qmd` in Positron.
-[`py-intro.qmd`](py-intro.qmd) includes detailed instructions for working through this step.
-
-You can run code interactively without rendering the whole document, place the cursor in a code cell or highlight selected lines and run them from the editor.
-Note that the code generally assumes that it has been run in order from the cells at the top.
-You can use `Run Above` to run cells prior to a given cell, then `Run Cell` to run that cell.
-
-You can also use Positron's `Preview` button to render the document into a PDF.
-
-### Step 6: Create environment variables
-
-> [!NOTE]
-> You do not need Steps 6 and 7 for Chapters 1 through 5.
-> Most readers can skip both steps until they reach Chapter 6.
-
-Still in the project root, create a `.env` file. Do not commit this file.
-
-You can start from the checked-in example:
-
-```bash
-cp .env.example .env
-```
-
-Then edit `.env` so that it contains your WRDS username and the absolute path to your local Parquet repository:
-
-```env
-WRDS_ID=your_wrds_username
-DATA_DIR=/absolute/path/to/pq_data
-```
-
-The templates and `era-data` use the same `DATA_DIR`.
-If you already use the R edition, you can use the same Parquet repository.
-
-### Step 7: Get data from WRDS
-
-<details>
-<summary>Setting up your WRDS password</summary>
-
-Before your first download, run `uv run db2pq doctor` to check your settings.
-If `wrds_pgpass_entry` is `False`, run the following command once to save your WRDS PostgreSQL password in your [PostgreSQL password file](https://iangow.github.io/db2pq/authentication.html).
-
-```bash
-uv run python -c "from db2pq.credentials import ensure_wrds_credentials; ensure_wrds_credentials()"
-```
-
 </details>
 
-To download the [WRDS tables used in the book](https://iangow.github.io/era_pl_book/intro.html#tbl-data-vintages), run the following command from the project directory.
+## For instructors
 
-```bash
-uv run era-data fetch
-```
+To point a class directly to a chapter, select it in the online guide and copy the address from your browser.
+For example, [Chapter 14](https://iangow.github.io/era_pl_templates/?chapter=pead) selects `pead.qmd` and shows the data instructions for that chapter.
 
-This downloads only missing tables. To get the data for a single chapter, add its template name, e.g., `uv run era-data fetch --chapter pead`.
+## Other editions
 
-- `uv run era-data check` checks for missing or unreadable files without connecting to WRDS.
-- `uv run era-data update` also downloads newer versions of tables you already have. Set `DB2PQ_ARCHIVE=1` in `.env` to keep the old versions.
-
-Both commands also accept `--chapter`. Add `--dry-run` to `fetch` or `update` to preview downloads offline.
-
-> [!NOTE]
-> The time to download all the tables depends on the speed of your internet connection and your "distance" from the WRDS server.
-> On a fast connection in the northeastern United States, the download can take as little as ten minutes.
-> From the other side of the world (e.g., New Zealand) with modest internet and older hardware, it might take a couple of hours.
-> So this is probably something you want to do when you have a fast connection (e.g., a wired internet connection at a university).
-
-### Beyond OLS
-
-Step 7 covers all the WRDS data for [Chapter 23](glms.qmd).
-The chapter itself downloads the Loughran-McDonald 10X Summaries and any missing quarterly SEC indexes.
-Before running it, add a line such as `USER_AGENT="Your organization your_name@example.org"` to `.env`, substituting your own details.
-You can rerun the chapter after an interruption. It reuses the Parquet files already saved.
-
-If Google Drive limits downloads, try again later or download the
-[1993–2023 CSV](https://drive.google.com/file/d/1puReWu4AMuV0jfWTrrf8IbzNNEU6kfpo/view)
-in your browser. Save the file as `glms/lm_10x_summary.csv` under `DATA_DIR` and rerun the chapter.
-If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
-
-### Troubleshooting
-
-If `db2pq` reports `unknown_source_date` for `crsp.dseexchdates`, you can bypass the date check for that table with `uv run db2pq update crsp.dseexchdates --force --archive`.
-
-If Positron does not appear to use the correct Python interpreter, run the following in Positron's Python console:
-
-```python
-import sys
-sys.executable
-```
-
-You should see a path ending in `.venv/bin/python` on macOS or Linux, or `.venv\Scripts\python.exe` on Windows.
-
-Positron may label the interpreter using the project name from [`pyproject.toml`](pyproject.toml), such as `era-pl-templates`, even when it is correctly using the `.venv` in your own folder.
-
-If Positron's preview does not use the Python interpreter in `.venv`, you can render from the terminal instead.
-For example, on macOS or Linux:
-
-```bash
-QUARTO_PYTHON=./.venv/bin/python uv run quarto preview py-intro.qmd
-```
-
-On Windows PowerShell, use:
-
-```powershell
-$env:QUARTO_PYTHON = ".venv\Scripts\python.exe"
-uv run quarto preview py-intro.qmd
-```
-
-If you had already created an empty project in Positron prior to using these instructions, you can copy the contents of this repository into that project folder, then run `uv sync` from the project root.
-
-If you already created a `.venv` in the empty folder, that is not a problem.
-After copying the repository files in, run `uv sync` again from the project root so that the environment matches [`pyproject.toml`](pyproject.toml).
-
-### Optional: Work with Jupyter instead of Positron
-
-If you do not want to install Positron, you will also need to install Quarto CLI separately. Install Quarto from <https://quarto.org/docs/get-started/>.
-
-If you prefer to work with a notebook instead of editing the Quarto source directly, run the following command from a terminal in the project root:
-
-```bash
-quarto convert py-intro.qmd
-```
-
-This command creates `py-intro.ipynb` in the project root.
-
-You can then open the notebook in JupyterLab with:
-
-```bash
-uv run jupyter lab py-intro.ipynb
-```
-
-### Optional: Using Git
-
-Most readers do not need `git` for this repository.
-But if you already use Git you might choose to clone the repository instead of downloading a ZIP file.
+If you started with the [2026 Python Polars edition](https://iangow.github.io/era_pl_book_2026/), use its [matching templates](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026).
+The [R edition](https://iangow.github.io/far_book/) has its own [templates and setup instructions](https://github.com/iangow/far_templates).
