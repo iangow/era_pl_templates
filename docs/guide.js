@@ -1,4 +1,25 @@
 const byId = id => document.getElementById(id);
+const theme = byId("theme");
+function applyTheme() {
+  const dark = preference ? preference === "alternate" : systemDark.matches;
+  document.documentElement.classList.toggle("dark", dark);
+  theme.setAttribute("aria-pressed", String(dark));
+}
+applyTheme();
+theme.hidden = false;
+theme.addEventListener("click", () => {
+  preference = document.documentElement.classList.contains("dark") ? "default" : "alternate";
+  applyTheme();
+  try { localStorage.setItem(themeKey, preference); } catch {}
+});
+systemDark.addEventListener("change", applyTheme);
+window.addEventListener("storage", event => {
+  if (event.key === themeKey || event.key === null) {
+    preference = event.newValue;
+    applyTheme();
+  }
+});
+
 const picker = byId("choice");
 const copy = document.querySelector("[data-copy]");
 let copyTimer;

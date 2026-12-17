@@ -5,8 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter templates · Empirical Research in Accounting</title>
   <meta name="description" content="Run the code on your computer, write your responses in a Quarto template and make a PDF for class. A guide to the Python Polars edition.">
-  <link rel="stylesheet" href="guide.css?v=3">
-  <script defer src="guide.js?v=3"></script>
+  <script>
+    // Use the same preference as the book, before the first paint.
+    const themeKey = "quarto-color-scheme";
+    const systemDark = matchMedia("(prefers-color-scheme: dark)");
+    let preference;
+    try { preference = localStorage.getItem(themeKey); } catch {}
+    document.documentElement.classList.toggle("dark",
+      preference ? preference === "alternate" : systemDark.matches);
+  </script>
+  <link rel="stylesheet" href="guide.css?v=4">
+  <script defer src="guide.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -22,6 +31,12 @@
       <a href="#setup">One-time setup</a>
       <a href="#before-class">Before class</a>
       <a href="#help">Help</a>
+      <button id="theme" type="button" title="Toggle dark mode" aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">
+          <rect x="1" y="1" width="28" height="16" rx="8" stroke="currentColor" fill="none" stroke-width="1.7"/>
+          <circle cx="9" cy="9" r="5" fill="currentColor"/>
+        </svg>
+      </button>
       <a class="primary feedback" href="https://github.com/iangow/era_pl_templates/issues/new"
          title="Report an issue or suggest an improvement on GitHub" aria-describedby="feedback-note">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
