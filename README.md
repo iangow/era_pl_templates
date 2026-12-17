@@ -167,45 +167,40 @@ WRDS_ID=your_wrds_username
 DATA_DIR=/absolute/path/to/pq_data
 ```
 
-The templates, the WRDS downloader and its `--check` option use the same data directory.
-An explicit `data_dir` comes first, followed by `DATA_DIR` in the nearest `.env` and then the shell.
-The search for `.env` starts in the working directory and continues up through its parents.
+The templates and `era-data` use the same `DATA_DIR`.
+If you already use the R edition, you can use the same Parquet repository.
 
 ### Step 7: Get data from WRDS
 
-One [script](scripts/download_wrds_tables.py) downloads all the WRDS tables used in the book.
-It uses the [`db2pq` command-line interface](https://iangow.github.io/db2pq/cli.html) installed in Step 3.
-From a terminal in the project root, first check your data directory and WRDS settings.
+<details>
+<summary>Setting up your WRDS password</summary>
 
-```bash
-uv run db2pq doctor
-```
-
-If `wrds_pgpass_entry` is `False`, run the following command once.
-It prompts for your WRDS PostgreSQL password and saves it in your [PostgreSQL password file](https://iangow.github.io/db2pq/authentication.html).
-The download command itself never prompts for a password.
+Before your first download, run `uv run db2pq doctor` to check your settings.
+If `wrds_pgpass_entry` is `False`, run the following command once to save your WRDS PostgreSQL password in your [PostgreSQL password file](https://iangow.github.io/db2pq/authentication.html).
 
 ```bash
 uv run python -c "from db2pq.credentials import ensure_wrds_credentials; ensure_wrds_credentials()"
 ```
 
-If you already use the R edition, you can point `DATA_DIR` at the same Parquet repository.
-The download updates older files, so use a working copy or set `DB2PQ_ARCHIVE=1` in `.env` to keep previous versions.
+</details>
 
-To download or update all the tables in [`data_manifest.toml`](data_manifest.toml), run
+To download the [WRDS tables used in the book](https://iangow.github.io/era_pl_book/intro.html#tbl-data-vintages), run the following command from the project directory.
 
 ```bash
-uv run scripts/download_wrds_tables.py
+uv run era-data fetch
 ```
 
-If you already have the files, add `--check` to see whether any are missing or unreadable.
-To preview the destinations, add `--dry-run` instead.
-Both options work without connecting to WRDS.
+This downloads only missing tables. To get the data for a single chapter, add its template name, e.g., `uv run era-data fetch --chapter pead`.
+
+- `uv run era-data check` checks for missing or unreadable files without connecting to WRDS.
+- `uv run era-data update` also downloads newer versions of tables you already have. Set `DB2PQ_ARCHIVE=1` in `.env` to keep the old versions.
+
+Both commands also accept `--chapter`. Add `--dry-run` to `fetch` or `update` to preview downloads offline.
 
 > [!NOTE]
-> The time to download all the tables will depend a great deal on the speed of your internet connection and your "distance" from the WRDS server.
-> On a fast connection in the northeastern United States, the script can take as little as ten minutes to run.
-> From the other side of the world (e.g., New Zealand) with modest internet and older hardware, the script might take a couple of hours.
+> The time to download all the tables depends on the speed of your internet connection and your "distance" from the WRDS server.
+> On a fast connection in the northeastern United States, the download can take as little as ten minutes.
+> From the other side of the world (e.g., New Zealand) with modest internet and older hardware, it might take a couple of hours.
 > So this is probably something you want to do when you have a fast connection (e.g., a wired internet connection at a university).
 
 ### Beyond OLS

@@ -16,7 +16,7 @@ This document assumes that you have completed the instructions [here](https://gi
 
 The simulations require no external data.
 For the application, we assume that you already have `comp.funda`, `crsp.ccmxpf_lnkhist`, `crsp.dsi` and `crsp.dsf` in your Parquet repository.
-Run `uv run scripts/download_wrds_tables.py --check --chapter glms` to check for these files.
+Run `uv run era-data check --chapter glms` to check for these files.
 
 Before downloading the SEC indexes, put your organization and email address in your project's `.env` file, for example `USER_AGENT="Your organization your_name@example.org"`.
 The first run downloads the Loughran-McDonald 10X Summaries and any missing quarterly EDGAR indexes.

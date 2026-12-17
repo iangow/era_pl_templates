@@ -2,8 +2,8 @@
 #
 # The `[chapters]` lists cover individual tables named in `load_parquet(...)`.
 # They exclude file patterns such as `sec_index_*` for indexes the chapter downloads.
-# Run `uv run scripts/download_wrds_tables.py --scan` to check the lists after edits.
-# The full download also includes tables not named in individual templates.
+# Run `uv run scripts/check_data_manifest.py` to check the lists after edits.
+# The full download covers the WRDS tables used by the chapters and their helpers.
 
 # Each group is one db2pq update command. Column types apply to a single table.
 [[wrds]]
@@ -14,7 +14,6 @@ options = ["--col-type", "lpermno=int32", "--col-type", "lpermco=int32"]
 tables = [
     "crsp.stocknames",
     "crsp.dsi",
-    "crsp.comphist",
     "crsp.dsedelist",
     "crsp.dseexchdates",
     "crsp.dsedist",
@@ -26,16 +25,14 @@ tables = [
     "ff.factors_daily",
     "comp.company",
     "comp.funda",
-    "comp.funda_fncd",
     "comp.fundq",
     "comp.r_auditors",
     "comp.idx_daily",
-    "comp.aco_pnfnda",
     "compseg.seg_customer",
     "compseg.names_seg",
 ]
 
-# Additional tables read inside era_pl, invisible to --scan.
+# Additional tables read inside era_pl, invisible to the template scan.
 [helpers]
 pead = ["crsp.dsi"]  # get_trading_dates() and get_annc_dates()
 
