@@ -17,3 +17,6 @@ site_libs
 
 # Locally rendered responses
 /*.pdf
+
+# Local MSCI workbook for the Chapter 9 exercise
+/gics-2018.xls

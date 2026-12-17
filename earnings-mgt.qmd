@@ -12,38 +12,18 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter uses Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
-
-This template extracts the visible code and exercises from [Chapter 16](https://iangow.github.io/era_pl_book/earnings-mgt.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
+Read [Chapter 16](https://iangow.github.io/era_pl_book/earnings-mgt.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter earnings-mgt`.
 
 Some cells in the setup section are marked `#| eval: false` because they are long-running (e.g., constructing power functions for all five models across a grid of earnings-management magnitudes).
 Run them interactively when you want to explore the results.
 
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `earnings-mgt.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=earnings-mgt#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -532,11 +512,6 @@ one_gvkey = (
 
 ```{python}
 #| include: false
-print(f"```python\none_gvkey = {one_gvkey!r}\n```")
-```
-
-```{python}
-#| include: false
 df_test = merged_sample_1.filter(pl.col("gvkey") == one_gvkey)
 ```
 
@@ -544,6 +519,7 @@ df_test = merged_sample_1.filter(pl.col("gvkey") == one_gvkey)
 #| include: false
 df_mod = (
     calc_accruals(df_test)
+    .drop_nulls("lag_at")
     .with_columns(
         acc_at=pl.col("acc_raw") / pl.col("lag_at"),
         one_at=1 / pl.col("lag_at"),
@@ -605,6 +581,7 @@ earn_deciles = (
     .sort("gvkey", "fyear")
     .with_columns(earn=pl.col("ib") / pl.col("at").shift(1).over("gvkey"))
     .join(test_sample, on=["gvkey", "fyear"], how="inner")
+    .sort("gvkey", "fyear")
     .with_columns(pl.col("earn").era.ntile(10).alias("earn_dec"))
     .select("gvkey", "fyear", "earn_dec", "event_eligible")
 )
@@ -612,24 +589,13 @@ earn_deciles = (
 
 ```{python}
 #| include: false
+high_earnings = earn_deciles.filter(
+    pl.col("earn_dec") == 10, pl.col("event_eligible")
+)
+
 sample_2_firm_years = (
-    earn_deciles
-    .filter(pl.col("earn_dec") == 10, pl.col("event_eligible"))
-    .with_columns(
-        min_fyear=pl.col("fyear").min().over("gvkey"),
-        rand=pl.Series(
-            "rand",
-            rng.normal(
-                size=(
-                    earn_deciles
-                    .filter(pl.col("earn_dec") == 10,
-                            pl.col("event_eligible"))
-                    .height
-                )
-            ),
-        ),
-    )
-    .filter(pl.col("event_eligible"))
+    high_earnings
+    .with_columns(rand=pl.Series("rand", rng.normal(size=high_earnings.height)))
     .sort(["gvkey", "rand"])
     .group_by("gvkey")
     .first()
@@ -1000,6 +966,7 @@ num_cols = ["neg_p01", "neg_p05", "pos_p01", "pos_p05"]
     .agg(
         pl.col(num_cols).mean(),
     )
+    .sort("measure")
     .style
     .fmt_number(columns=num_cols, decimals=3)
 )
@@ -1033,6 +1000,7 @@ Or do you expect that these differences have another cause?
             }
         )
     )
+    .sort("measure")
     .style
     .fmt_number(
         columns=["neg_p01", "neg_p05", "pos_p01", "pos_p05"],
@@ -1085,7 +1053,10 @@ If not, are there "one-stage" equivalents to the Healy Model and DeAngelo Model 
 
 ```
 
-11. Produce an equivalent of Table 3 from @Dechow:1995wr by adapting the code used above to create `merged_sample_2` and @tbl-em-2.
+11. Produce an equivalent of Table 3 from @Dechow:1995wr.
+For Panel A, adapt the code that creates `merged_sample_2` to select firm-years in the lowest earnings decile.
+For Panel B, use `merged_sample_2`, which already contains the sample for the highest earnings decile.
+Calculate rejection rates for each sample as in @tbl-em-2.
 (*Challenge version:* Implement the approach of @Salkever:1976ue in doing so.)
 
 ```{python}
@@ -1093,7 +1064,9 @@ If not, are there "one-stage" equivalents to the Healy Model and DeAngelo Model 
 
 ```
 
-12. Produce an equivalent of Table 4 from @Dechow:1995wr by adapting the code used above to create `merged_sample_2` and @tbl-em-2.
+12. Produce an equivalent of Table 4 from @Dechow:1995wr.
+Adapt the sampling code to create two new samples based on the lowest and highest deciles of cash flow from operations.
+Calculate rejection rates for each sample as in @tbl-em-2.
 
 ```{python}
 #| include: true

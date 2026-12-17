@@ -24,7 +24,7 @@ You can work through this chapter without a WRDS account.
    Write your answers under the questions, putting Python in the blank cells and explanations outside them.
    Cells marked `#| include: false` run when you preview the file but don't appear in the PDF.
 4. Save, click **Preview** again and check that your answers appear in `py-intro.pdf`.
-   If this is an assignment, submit the PDF as directed by your instructor before class and keep this file for discussion.
+   See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=py-intro#before-class) for independent study and class submissions.
 
 :::
 
@@ -37,7 +37,7 @@ import gt_typst
 import polars.selectors as cs
 import plotnine_polars as p9
 from plotnine_polars import aes
-from era_pl import load_data
+from era_pl import data_info, load_data
 
 p9.theme_set(p9.theme_matplotlib())
 ```
@@ -45,13 +45,13 @@ p9.theme_set(p9.theme_matplotlib())
 ```{python}
 #| include: false
 #| eval: true
-math.exp(1)
+round(math.exp(1), 3)
 ```
 
 ```{python}
 #| include: false
 #| eval: true
-math.log(8)
+round(math.log(8), 3)
 ```
 
 ```{python}
@@ -239,12 +239,6 @@ help(dict)
 ```{python}
 #| include: false
 #| eval: true
-
-```
-
-```{python}
-#| include: false
-#| eval: true
 x = np.array([0, 1, 4, 9, 16, 25])
 x
 ```
@@ -326,7 +320,7 @@ np.array([True, 2, 3.1, "frog"]).dtype
 ```{python}
 #| include: false
 #| eval: true
-np.arange(1, 11).sum()
+print(np.arange(1, 11).sum())
 ```
 
 ```{python}
@@ -338,7 +332,7 @@ v = np.array([True, True, False, False, False])
 ```{python}
 #| include: false
 #| eval: true
-v.sum()
+print(v.sum())
 ```
 
 ```{python}
@@ -356,13 +350,13 @@ v.sum().dtype
 ```{python}
 #| include: false
 #| eval: true
-v[0]
+print(v[0])
 ```
 
 ```{python}
 #| include: false
 #| eval: true
-v[3]  
+print(v[3])
 ```
 
 
@@ -377,6 +371,17 @@ aus_bank_funds = load_data("aus_bank_funds")
 #| include: false
 #| eval: true
 aus_bank_funds
+```
+
+```{python}
+#| include: false
+aus_bank_funds_info = data_info("aus_bank_funds")
+aus_bank_funds_info["description"]
+```
+
+```{python}
+#| include: false
+pl.DataFrame(aus_bank_funds_info["columns"])
 ```
 
 ```{python}
@@ -412,10 +417,16 @@ aus_bank_funds.sort("gvkey", "datadate",
 
 ```{python}
 #| include: false
+print("This", "is", "a", "sentence", end=".\n")
+```
+
+```{python}
+#| include: false
 #| eval: true
 words = ["This", "is", "a", "sentence"]
+keyword_args = {"end": ".\n"}
 
-print(*words, end=".\n")
+print(*words, **keyword_args)
 ```
 
 ```{python}
@@ -477,7 +488,7 @@ aus_bank_rets
 #| include: false
 #| eval: true
 latest_date = aus_bank_rets.select("datadate").max().item()
-latest_date
+print(latest_date)
 ```
 
 ```{python}
@@ -659,7 +670,8 @@ aus_bank_funds.select(
 #| include: false
 #| eval: true
 x = aus_bank_funds["ib"].drop_nulls()
-((x - x.mean())**2).sum() / (len(x) - 1)
+variance = ((x - x.mean()) ** 2).sum() / (len(x) - 1)
+round(variance, 3)
 ```
 
 ```{python}
@@ -671,19 +683,19 @@ type(aus_bank_funds["ib"])
 ```{python}
 #| include: false
 #| eval: true
-aus_bank_funds.select(pl.col("ib").var()).item()
+round(aus_bank_funds.select(pl.col("ib").var()).item(), 3)
 ```
 
 ```{python}
 #| include: false
 #| eval: true
-math.sqrt(((x - x.mean())**2).sum() / (len(x) - 1))
+round(math.sqrt(variance), 3)
 ```
 
 ```{python}
 #| include: false
 #| eval: true
-aus_bank_funds.select(pl.col("ib").std()).item()
+round(aus_bank_funds.select(pl.col("ib").std()).item(), 3)
 ```
 
 ```{python}
@@ -750,7 +762,7 @@ def cov_alt(x, y):
 #| eval: true
 (
     rets_nab_cba_wide
-    .select(cov_alt(pl.col("NAB"), pl.col("CBA")))
+    .select(cov_alt(pl.col("NAB"), pl.col("CBA")).round(6))
     .item()
 )
 ```
@@ -761,7 +773,7 @@ def cov_alt(x, y):
 (
     rets_nab_cba_wide
     .select(
-        pl.cov("NAB", "CBA")
+        pl.cov("NAB", "CBA").round(6)
     )
     .item()
 )
@@ -772,7 +784,7 @@ def cov_alt(x, y):
 #| eval: true
 (
     rets_nab_cba_wide.select(
-        pl.corr("NAB", "CBA").alias("corr_at_ceq")
+        pl.corr("NAB", "CBA").round(3).alias("corr_at_ceq")
     )
     .item()
 )
@@ -848,6 +860,12 @@ aus_bank_mb.filter(pl.col("datadate") >= pl.date(1987, 9, 30))
 
 
 ## Exercises
+
+```{python}
+#| include: false
+# Restore the default so the exercise tables can show all seven banks.
+pl.Config.set_tbl_rows(None)
+```
 
 1. Create a function `var_alt(x)` that uses `cov_alt(x, y)` to calculate the variance of `x`.
    Check that this function gives the same value as the built-in method `.var()` in Polars (for example, compare with `rets_nab_cba_wide.select(pl.exclude("datadate").var())`).
@@ -939,7 +957,7 @@ How would you check this claim?
 
 ```
 
-9. [the market-to-book figure in the book](https://iangow.github.io/era_pl_book/py-intro.html#fig-mb-ts) is a plot of market-to-book ratios.
+9. [The market-to-book figure in the book](https://iangow.github.io/era_pl_book/py-intro.html#fig-mb-ts) is a plot of market-to-book ratios.
 Another measure linking stock prices to fundamentals is the **price-to-earnings ratio** (also known as the **PE ratio**).
 Typically, PE ratios are calculated as
 

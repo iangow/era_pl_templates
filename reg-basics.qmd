@@ -11,38 +11,15 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-As mentioned there, there is no need to complete **Steps 6 and 7: Configure and get data from WRDS** for this chapter.
+Read [Chapter 3](https://iangow.github.io/era_pl_book/reg-basics.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+You can work through this chapter without a WRDS account.
 
-This template extracts the visible code and exercises from [Chapter 3](https://iangow.github.io/era_pl_book/reg-basics.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-Note that one cell is marked with `#| eval: false`.
-This is code that takes a long time to run; you may prefer to run it interactively rather than every time you render the document.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+The cell that fits `fm_id` can take a while. Preview skips it. If your answer uses `fm_id`, remove `#| eval: false` from that cell before previewing.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `reg-basics.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=reg-basics#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -90,14 +67,14 @@ y  = 1.0 * x1 + 2.0 * x2 + e
 #| include: false
 #| eval: true
 X = np.column_stack([np.ones(N), x1, x2])
-X[:6]
+X[:6].round(3)
 ```
 
 ```{python}
 #| include: false
 #| eval: true
 b = np.linalg.inv(X.T @ X) @ (X.T @ y)
-print(b)
+print(b.round(6))
 ```
 
 ```{python}
@@ -183,12 +160,24 @@ camp_scores = (
 
 ```{python}
 #| include: false
+(
+    camp_scores
+    .filter(pl.col("grade").is_in([6, 7]))
+    .group_by(["post", "treat"])
+    .agg(pl.col("score").mean())
+    .sort("treat", "post")
+)
+```
+
+```{python}
+#| include: false
 #| eval: true
 test_summ = (
     camp_scores
     .filter(pl.col("grade").is_in([6, 7]))
     .group_by("post", "treat")
     .agg(pl.col("score").mean())
+    .sort("treat", "post")
     .pivot(on="post", values="score")
     .rename({"true": "post", "false": "pre"})
     .with_columns(change=pl.col("post") - pl.col("pre"))

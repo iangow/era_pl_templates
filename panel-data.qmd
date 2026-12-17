@@ -12,35 +12,15 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter requires WRDS data (`seg_customer` and `names_seg` from Compustat Segments, and `funda` from Compustat).
+Read [Chapter 21](https://iangow.github.io/era_pl_book/panel-data.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter panel-data`.
 
-This template extracts the exercises from [Chapter 21](https://iangow.github.io/era_pl_book/panel-data.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `panel-data.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=panel-data#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -593,7 +573,7 @@ def plot_coefs(fm, ref=-1):
 1. Generate a random sample of test scores using `get_test_scores()` with some value of `effect_size` and some value of `seed`.
    Assign this to the variable `df_1`.
    Estimate the model `"score ~ treat:post | grade + id"` using `sp.feols()` with `data=df_1` and `vcov="iid"` and store the result in `fm`.
-   Compare the output of `fm.tidy()` with that from `fit_test_score_panel(df_1, vcov="iid")`.
+   Compare the estimate, standard error, t-statistic, and p-value in `fm.tidy()` with those from `fit_test_score_panel(df_1, vcov="iid")`.
    What do you observe?
    
    Estimate the model `"score ~ treat:post | grade + id"` using `sp.feols()` with `data=df_1` and `vcov={"CRV1": "grade + id"}` and store the result in `fm2`.
@@ -692,7 +672,7 @@ table = sp.regtable(
     dep_var_labels=["ln_ratio", "ln_ratio_sale"] * 2,
     coef_labels={
         term: f"t = {term.removeprefix('t::').removesuffix('.0')}"
-        for term in fms_orig[0].params.index
+        for term in fms_year[0].params.index
     },
     digits=3,
     stats=["N", "R2"],
@@ -729,14 +709,14 @@ Do these conform to what you would expect from @Li:2018tj?
 ```
 
 7. How do the variables in @tbl-idd-by-year differ from those used in Table 3 of @Li:2018tj?
-Modify the code above (e.g., `format_event_time()`) to produce analysis closer to that reported in Table 3 of @Li:2018tj.
+Modify the calculation of `t` in `reg_data_t` and the regressions to produce an analysis closer to that reported in Table 3 of @Li:2018tj.
 
 ```{python}
 #| include: true
 
 ```
 
-8. The `format_event_time()` function collapses years after $t + 5$ and before $t - 5$ into years $t + 5$ and $t - 5$, respectively.
+8. In creating `reg_data_t`, we use `.clip(-5, 5)` to group years before $t - 5$ with $t - 5$ and years after $t + 5$ with $t + 5$.
 When would this approach make sense?
 What would be one alternative approach to handling these years?
 Does your suggested approach make a difference in this setting?
@@ -762,8 +742,8 @@ plot_coefs(fms_year[0])
 ```
 
 10. Describe the data set created from the following code.
-What proportion of the firms in the data set have `same_state` equal to `true`?
-For the purposes of empirical analysis, do the firms with `same_state` equal to `false` enhance, or detract from, our ability to draw causal inferences about the effect of adoption of IDD?
+What proportion of the observed pre-to-post transitions have `same_state` equal to `true`?
+For the purposes of empirical analysis, do transitions with `same_state` equal to `false` enhance, or detract from, our ability to draw causal inferences about the effect of adoption of IDD?
 
 ```{python}
 switch_years_state = (
@@ -782,7 +762,12 @@ switch_years_state = (
     .filter(pl.col("adoption_year"))
 )
 
-switch_years_state.group_by("same_state").agg(n=pl.len())
+(
+    switch_years_state
+    .group_by("same_state")
+    .agg(n=pl.len())
+    .sort("same_state")
+)
 ```
 
 ```{python}
@@ -801,4 +786,9 @@ switch_years_state.group_by("same_state").agg(n=pl.len())
     .style
     .fmt_integer()
 )
+```
+
+```{python}
+#| include: true
+
 ```

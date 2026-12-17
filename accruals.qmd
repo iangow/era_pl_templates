@@ -12,39 +12,18 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter uses CRSP and Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
+Read [Chapter 15](https://iangow.github.io/era_pl_book/accruals.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter accruals`.
+
 Some cells also fetch data from Ken French's website and require internet access.
+For Question 5 under "Replicating Sloan (1996)", copy the starter code into the blank cell and replace both placeholders before running it.
+You can answer Question 6 independently using the links to the figures in the book.
 
-This template extracts the visible code and exercises from [Chapter 15](https://iangow.github.io/era_pl_book/accruals.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-Some cells in the exercises section are marked `#| eval: false` because they depend on code you must write yourself (e.g., Exercise Q5 of the simulation section).
-Run them interactively once you have filled in the required code.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `accruals.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=accruals#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -535,6 +514,8 @@ What does Figure 3 show according to @Sloan:1996wd?
 
 ## Measuring accruals
 
+$$ \mathit{ACC}_{bs} = (\Delta \mathit{CA} - \Delta \mathit{CL} - \Delta \mathit{Cash} + \Delta \mathit{STDEBT} - \mathit{DEP} )$$
+
 ### Discussion questions
 
 1. In the equation above, why is $\Delta \mathit{Cash}$ subtracted?
@@ -628,7 +609,7 @@ Does looking at more data help?
 ```
 
 4. What is the "correct" value of `add_perc` that should be used?
-Using the plot from `results` above, what is the relation between values of departing from that value and persistence?
+Using the plot from `results` above, how does persistence vary as `add_perc` departs from that value?
 Does this agree with your intuition?
 What's going on?
 What aspects of the `add_perc`-related accounting seem unrealistic?
@@ -909,12 +890,11 @@ How persuasive do you find the critique of @Kraft:2007wg to be?
 ```
 
 5. Apart from the different data sources used, another difference between the simulation analysis earlier in this chapter and the regression analysis in Table 3 of @Sloan:1996wd is the regression model used.
-Modify the code below to incorporate the appropriate formulas for cash flow from operating activities (`cfo`) and accruals (`acc`).
+Copy the code below into the blank cell and replace both `[PUT CALC HERE]` placeholders with the appropriate formulas for cash flow from operating activities (`cfo`) and accruals (`acc`).
 Then replicate the pooled analysis of Panel A of Table 3 of @Sloan:1996wd using the resulting `sim_reg_data` data frame.
 What do you observe?
 
-```{python}
-#| eval: false
+```python
 sim_reg_data = (
     res_df
     .with_columns(
@@ -934,98 +914,11 @@ sim_reg_data = (
 
 ```
 
-```{python}
-#| include: false
-#| eval: true
-# hidden-review: exercise-solution
-sim_reg_data = (
-    res_df
-    .with_columns(
-        cfo=pl.col("collect") - pl.col("cogs"),
-        acc=pl.col("ni") - (pl.col("collect") - pl.col("cogs")),
-    )
-    .sort(["id", "year"])
-)
-```
-
 6. Which hypothesis does Figure 1 of @Sloan:1996wd relate to?
 What aspects of the plot make it easier or more difficult to interpret the results?
-The following code replicates a version of Figure 1 from @Sloan:1996wd using our simulated data.
-On the basis of Figures [-@fig-ni-persist]--[-@fig-acc-persist] and the arguments given in @Sloan:1996wd, is H1 true in our simulated data?
+The book uses simulated data to plot the persistence of net income by decile of [net income](https://iangow.github.io/era_pl_book/accruals.html#fig-ni-persist), [cash flows](https://iangow.github.io/era_pl_book/accruals.html#fig-cfo-persist) and [accruals](https://iangow.github.io/era_pl_book/accruals.html#fig-acc-persist).
+On the basis of these figures and the arguments given in @Sloan:1996wd, is H1 true in our simulated data?
 Given the other analysis above, is H1 true in our simulated data?
-
-```{python}
-#| echo: false
-#| eval: true
-year_of_event = 10
-
-decile_data = (
-    sim_reg_data
-    .filter(pl.col("year") == year_of_event)
-    .with_columns(
-        cfo_decile=pl.col("cfo").era.ntile(10),
-        ni_decile=pl.col("ni").era.ntile(10),
-        acc_decile=pl.col("acc").era.ntile(10),
-    )
-    .select("id", pl.col("^.*_decile$"))
-)
-
-reg_data_deciles = sim_reg_data.join(decile_data, on="id", how="inner")
-```
-
-```{python}
-#| echo: false
-#| eval: true
-#| label: fig-ni-persist
-#| fig-cap: Persistence of net income by decile of income
-#| fig-alt: "Average net income from years 0 to 20 by decile for firms in the top and bottom decile of net income in year 10."
-(
-    reg_data_deciles
-    .filter(pl.col("ni_decile").is_in([1, 10]))
-    .group_by("ni_decile", "year")
-    .agg(ni=pl.col("ni").mean())
-    .with_columns(ni_decile=pl.col("ni_decile").cast(pl.Utf8))
-    .sort(["ni_decile", "year"])
-    .ggplot(aes(x="year", y="ni", group="ni_decile", color="ni_decile"))
-    .geom_line()
-)
-```
-
-```{python}
-#| echo: false
-#| eval: true
-#| label: fig-cfo-persist
-#| fig-cap: Persistence of net income by decile of cash flows
-#| fig-alt: "Average net income from years 0 to 20 by decile for firms in the top and bottom decile of cash flow from operations in year 10."
-(
-    reg_data_deciles
-    .filter(pl.col("cfo_decile").is_in([1, 10]))
-    .group_by("cfo_decile", "year")
-    .agg(ni=pl.col("ni").mean())
-    .with_columns(cfo_decile=pl.col("cfo_decile").cast(pl.Utf8))
-    .sort(["cfo_decile", "year"])
-    .ggplot(aes(x="year", y="ni", group="cfo_decile", color="cfo_decile"))
-    .geom_line()
-)
-```
-
-```{python}
-#| echo: false
-#| eval: true
-#| label: fig-acc-persist
-#| fig-cap: Persistence of net income by decile of accruals
-#| fig-alt: "Average net income from years 0 to 20 by decile for firms in the top and bottom decile of accruals in year 10."
-(
-    reg_data_deciles
-    .filter(pl.col("acc_decile").is_in([1, 10]))
-    .group_by("acc_decile", "year")
-    .agg(ni=pl.col("ni").mean())
-    .with_columns(acc_decile=pl.col("acc_decile").cast(pl.Utf8))
-    .sort(["acc_decile", "year"])
-    .ggplot(aes(x="year", y="ni", group="acc_decile", color="acc_decile"))
-    .geom_line()
-)
-```
 
 ```{python}
 #| include: true
@@ -1049,7 +942,6 @@ fm_tbl6 = sp.feols(
     "size_adj_ret ~ C(acc_decile) - 1",
     data=portfolio_rets,
     vcov="iid",
-    demeaner_backend="numba",
 )
 sp.regtable(
     fm_tbl6,

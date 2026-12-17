@@ -11,35 +11,14 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions {#sec-causal-inf}
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-As mentioned there, there is no need to complete **Steps 6 and 7: Configure and get data from WRDS** for this chapter.
+Read [Chapter 4](https://iangow.github.io/era_pl_book/causal-inf.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+You can work through this chapter without a WRDS account.
 
-This template extracts the visible code and exercises from [Chapter 4](https://iangow.github.io/era_pl_book/causal-inf.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `causal-inf.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=causal-inf#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -199,6 +178,8 @@ sp.regtable(
 
 ### Exercises
 
+In the simulation, $x_{i1}$ is `education`, $x_{i2}$ is `industry` (industriousness) and $x_{i3}$ is `intelligence`.
+
 1. Looking at the simulation code, what are the true values of $\beta := \left(\beta_0, \beta_1, \beta_2, \beta_3 \right)$ and $\alpha := \left(\alpha_0, \alpha_2, \alpha_3 \right)$?
 
 ```{python}
@@ -206,7 +187,7 @@ sp.regtable(
 
 ```
 
-2. Do any of the three equations provide good estimates of $\beta$?
+2. Do any of the three equations in @tbl-income provide good estimates of $\beta$?
 
 ```{python}
 #| include: true
@@ -358,13 +339,12 @@ sp.regtable(
 What would be the correct conditioning strategy in this case?
 Would it now make sense to condition on $O$ if the goal is to estimate the total effect of discrimination on $Y$?
 Use `.adjustment_sets()` to check your answer for the total effect, specifying `latent=["D", "A"]` in `sp.dag()` for the two unobserved variables.
-(*Hint:* In answering this question, it may help to adapt the simulation above to generate an `ability` variable and to incorporate that in the model using code like the following.)
+(*Hint:* In answering this question, copy `get_disc_df()` into your answer and replace the `occupation` and `salary` entries with the following three entries.)
 
 The DAG has the following edges: $F \rightarrow D \rightarrow O \rightarrow Y$, $D \rightarrow Y$, $A \rightarrow O$, $A \rightarrow Y$.
 $D$ (discrimination) and $A$ (ability) are unobserved.
 
-```{python}
-#| eval: false
+```python
 "ability": (abil := get_e(rng, n)),
 "occupation": (occ:= 1 + 0 * female - 2 * disc + 2 * abil +
                         get_e(rng, n)),

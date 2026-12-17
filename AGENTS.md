@@ -2,7 +2,7 @@
 
 These are the Quarto templates for the [Python Polars edition of Empirical Research in Accounting](https://iangow.github.io/era_pl_book/).
 A reader works on their computer, usually one chapter at a time.
-They run the book's code, write their own answers in a `.qmd` file and check the resulting PDF before submitting it for class.
+They run the book's code, write their own answers in a `.qmd` file and check the resulting PDF for class or independent study.
 
 ## Start where the reader is
 
@@ -55,7 +55,7 @@ They run the book's code, write their own answers in a `.qmd` file and check the
   fetch missing tables with `uv run era-data fetch`. Confirm the result with another check.
   Explain that each template still produces a separate PDF. Don't render every chapter as a setup test.
 
-## Before each class
+## Working through a chapter
 
 - Read the notes at the top of the assigned template.
   List the WRDS tables for that chapter, including helper tables, and give the exact command to run.
@@ -75,7 +75,12 @@ They run the book's code, write their own answers in a `.qmd` file and check the
   Explain the `USER_AGENT` setting and check with the reader before starting those downloads.
 - Open the assigned template. Run cells in order, respecting optional and slow sections.
   Render just that file with Preview or `uv run quarto render <chapter>.qmd`.
-  Check the PDF and tell the reader which file to keep editing and which to submit.
+  Check that the saved answers and any results they refer to appear in the PDF.
+  For class, follow the instructor's directions. If both files are requested,
+  identify the matching `.pdf` and `.qmd`. Never suggest sending the templates folder,
+  `.env` or data. Remind the reader that hidden code is still in the source.
+  For independent study, suggest one question with a result the reader can check.
+  Keep both files together and reopen the `.qmd` to continue.
   If blocked, state the first failing step and the next action.
 
 ## Maintaining the templates

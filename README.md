@@ -8,7 +8,7 @@ You can also open `docs/index.html` in your browser from the unzipped folder.
 
 ## One-time setup
 
-If your course permits AI help, you can ask an assistant to help you get set up.
+You can ask an AI assistant for help with setup. If you are taking a course, check its AI policy first.
 For example, paste this request, changing the chapter number as needed.
 
 > Help me set up the Chapter 2 template on my computer using https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md
@@ -63,10 +63,10 @@ If you prefer to get the data one chapter at a time, skip this command and use t
 
 ### I already have the data on my computer
 
-Open the same templates folder you used for your earlier downloads and keep your existing `.env`.
-You can skip Steps 6 and 7 and [check the files for your chapter](#before-each-class) without connecting to WRDS.
-If the check looks in the wrong folder, run `uv run era-data folder`.
-Choose the `data` folder from your earlier download, confirm the change and repeat the check.
+If you still have the templates folder you used for your earlier downloads, open it and keep your existing `.env`.
+You can skip Steps 6 and 7 and [check the files for your chapter](#working-through-a-chapter) without connecting to WRDS.
+If you have a fresh copy of the templates or the check looks in the wrong folder, run `uv run era-data folder`.
+Choose the folder containing the schema folders (such as `comp` and `crsp`), confirm the change and repeat the check.
 
 ### Beyond OLS
 
@@ -80,9 +80,15 @@ If Google Drive limits downloads, try again later or download the
 in your browser. Save the file as `glms/lm_10x_summary.csv` under `DATA_DIR` and rerun the chapter.
 If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
 
-## Before each class
+<a id="before-each-class"></a>
 
-1. Find the assigned chapter in the [guide](https://iangow.github.io/era_pl_templates/#chapter) and open its `.qmd` file in Positron.
+## Working through a chapter
+
+For a class, check which questions your instructor has assigned and when your work is due.
+If you are studying on your own, start with one question. Write down what you expect and check it against the chapter or the output of your code.
+For example, in Chapter 2, try Exercise 1 and compare your function with the built-in Polars method.
+
+1. Find your chapter in the [guide](https://iangow.github.io/era_pl_templates/#chapter) and open its `.qmd` file in Positron.
    Replace `Put your name here` with your name.
 2. If your chapter uses WRDS data, check the local files in Positron's Terminal.
    For example, for Chapter 22 run `uv run era-data check --chapter rdd`.
@@ -91,7 +97,15 @@ If you have set `RAW_DATA_DIR`, save the CSV under that directory instead.
 3. Read the chapter and run its code on your computer.
    Write your answers under the questions. Put Python in the blank code cells and prose outside them.
 4. Save the file and click **Preview**. Check your name, answers and results in the PDF.
-   Submit the PDF as directed by your instructor and keep the `.qmd` file for class.
+
+**For a class**, submit only the files your instructor requests.
+If both are required for Chapter 22, for example, submit `rdd.pdf` and `rdd.qmd`.
+Never send the whole folder, your `.env` file or the data.
+Check both files for your WRDS username or password. Code hidden in the PDF is still in the `.qmd` file.
+If you find either, remove it from the source and make the PDF again.
+
+**Studying on your own?** Explain the result in your own words and note what you still want to check.
+Keep the two files together. Reopen the `.qmd` file to try another example and click **Preview** to update the PDF.
 
 ### Checking and updating data
 
@@ -209,6 +223,11 @@ uv run jupyter lab py-intro.ipynb
 
 To point a class directly to a chapter, select it in the online guide and copy the address from your browser.
 For example, [Chapter 14](https://iangow.github.io/era_pl_templates/?chapter=pead) selects `pead.qmd` and shows the data instructions for that chapter.
+
+Specify the section as well as the question numbers, since numbering restarts in some chapters.
+Tell students which files to submit, for example, "Before class, submit `pead.pdf` and `pead.qmd` for Fiscal years, Questions 1–4."
+To reproduce a submission, put a copy of the student's `.qmd` file in a separate copy of the templates folder configured to use your data.
+Review the code before running it.
 
 ## Other editions
 

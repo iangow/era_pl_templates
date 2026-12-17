@@ -11,35 +11,14 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter uses Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
+Read [Chapter 6](https://iangow.github.io/era_pl_book/fin-state.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter fin-state`.
 
-This template extracts the visible code and exercises from [Chapter 6](https://iangow.github.io/era_pl_book/fin-state.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `fin-state.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=fin-state#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -54,6 +33,7 @@ p9.theme_set(p9.theme_matplotlib())
 #| eval: true
 import polars as pl
 import polars.selectors as cs
+from db2pq.inventory import data_dir_info
 from plotnine_polars import aes
 from era_pl import load_parquet
 ```
@@ -70,17 +50,7 @@ pl.Config.set_tbl_hide_column_data_types(True)
 ```{python}
 #| include: false
 #| eval: false
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
-os.getenv("DATA_DIR")
-```
-
-```{python}
-#| include: false
-#| eval: false
-os.environ["DATA_DIR"] = "/path/to/your/parquet/data"
+data_dir_info()
 ```
 
 ```{python}
@@ -119,7 +89,7 @@ type(company)
 ```{python}
 #| include: false
 #| eval: true
-(
+print(
     company
     .filter(
         pl.col("gsubind") == "45202030",
@@ -303,7 +273,7 @@ sample.collect()
 ```{python}
 #| include: false
 #| eval: true
-sample.explain()
+print(sample.explain())
 ```
 
 ```{python}
@@ -381,7 +351,8 @@ size_kb = size_bytes / 1_000
 
 ## Exercises
 
-1. Suppose we didn't have access to Compustat (or an equivalent database) for the analysis above, describe a process you would use to get the data required to make the plot above comparing performance of Microsoft and Apple.
+1. Suppose we didn't have access to Compustat (or an equivalent database).
+How would you get the data to produce [the plot comparing the performance of Microsoft and Apple](https://iangow.github.io/era_pl_book/fin-state.html#fig-roa)?
 
 ```{python}
 #| include: true
@@ -558,14 +529,10 @@ Do the plots help you think about which of the three measures makes most sense?
 ```{python}
 #| include: false
 #| eval: true
-import os
 from pathlib import Path
 
 def load_parquet(table, schema, data_dir=None):
-    if data_dir is None:
-        data_dir = os.getenv("DATA_DIR")
-
-    data_dir = Path(data_dir).expanduser()
+    data_dir = Path(data_dir_info(data_dir)["data_dir"])
     pq_path = data_dir / schema / f"{table}.parquet"
     return pl.scan_parquet(pq_path)
 

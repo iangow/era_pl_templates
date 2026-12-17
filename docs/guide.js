@@ -78,8 +78,7 @@ function showChapter(selected) {
     el.textContent = "uv run era-data " + el.dataset.command + " --chapter " + file;
   });
   for (const id of ["run-step", "code-tip", "example"]) byId(id).hidden = discussion;
-  byId("path-tip").hidden = file !== "fin-state";
-  byId("run-tip").hidden = file === "fin-state";
+  byId("first-question").hidden = file !== "py-intro";
 }
 
 // Instructors can link to a specific assignment, e.g. ?chapter=pead.

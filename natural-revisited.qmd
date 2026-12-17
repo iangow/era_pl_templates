@@ -12,36 +12,15 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+Read [Chapter 19](https://iangow.github.io/era_pl_book/natural-revisited.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter natural-revisited`.
 
-This template extracts the visible code and exercises from [Chapter 19](https://iangow.github.io/era_pl_book/natural-revisited.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-WRDS data is required: `funda` (Compustat), and `mse`, `msf`, `stocknames`, `dseexchdates`, `ccmxpf_lnkhist`, `dsf` (CRSP).
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `natural-revisited.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=natural-revisited#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -545,24 +524,6 @@ fm_placebo = sp.feols(
 ```
 
 ```{python}
-#| echo: false
-#| label: tbl-placebo
-#| tbl-cap: Test of parallel trends in bid-ask spreads
-sp.regtable(
-    fm_placebo,
-    dep_var_labels=["spread"],
-    coef_map={
-        "post": "post",
-        "treat": "treat",
-        "post:treat": "post × treat",
-        "Intercept": "Intercept",
-    },
-    digits=3,
-    stats=["N"],
-)
-```
-
-```{python}
 #| include: false
 funda = load_parquet("funda", "comp")
 
@@ -903,13 +864,13 @@ def reg_year_fe(
     vcov = {"CRV1": "gvkey"} if not cl_2 else {"CRV1": "gvkey + fyear"}
     with warnings.catch_warnings():
         warnings.filterwarnings(
-            "ignore", message=r"\d+ singleton fixed effect\(s\) dropped"
+            "ignore", message=r"Dropped \d+ rows? in singleton fixed-effect levels\."
         )
         warnings.filterwarnings(
             "ignore",
-            message=r"\s*\d+ variables dropped due to multicollinearity\."
-                    r"\s*The following variables are dropped: "
-                    r"\[(?:'pilot', )?'during', 'post'\]",
+            message=r"\d+ collinear regressors were dropped from the design "
+                    r"matrix and get no coefficient: "
+                    r"\[(?:'pilot', )?'during', 'post'\]\.",
         )
         return sp.feols(
             formula, data=data, vcov=vcov,
@@ -975,6 +936,8 @@ def plot_coefficients(fit):
         .filter(pl.col("year").is_not_null())
         .select("year", "pilot", "Estimate")
         .sort("pilot", "year")
+        # Add the control level to the pilot difference for each year.
+        .with_columns(pl.col("Estimate").cum_sum().over("year"))
         .ggplot(aes(x="year", y="Estimate", color="pilot", linetype="pilot"))
         .geom_line()
         .geom_rect(
@@ -1063,34 +1026,6 @@ for term in ri_terms:
         "p_value": float(p_value),
     })
 ri_comparison = pl.DataFrame(comparison_rows)
-```
-
-```{python}
-#| echo: false
-#| label: tbl-rand-inf
-#| tbl-cap: Results with randomization inference
-ri_comparison.style.fmt_number(
-    columns=["estimate", "std_error", "p_value"], decimals=4
-)
-```
-
-```{python}
-#| echo: false
-n_sho_firms = f"{sho_r3000_sample.height:,}"
-n_sho_treated = f"{sho_r3000_sample['pilot'].sum():,}"
-
-from IPython.display import Markdown, display
-display(Markdown(
-    f"Focusing on the {n_sho_firms} firms that the SEC focused on as its "
-    f"initial sample, if assignment to treatment were purely random, then "
-    f"any other assignment of treatment to {n_sho_treated} was as likely as "
-    f"the one chosen. But in our case, there will be a huge number of ways "
-    f"to choose {n_sho_treated} treatment firms from {n_sho_firms} "
-    "possibilities; so a more feasible approach is to draw a random sample "
-    "of possible assignments and use the empirical distribution of the test "
-    "statistic for that random sample as an approximation for the exact "
-    "distribution."
-))
 ```
 
 ## A replication crisis?
@@ -1188,10 +1123,20 @@ Do you agree that the REP shuts down this channel?
 
 ### Exercises
 
-1. Before running the following code, can you tell from output above how many rows this query will return?
+```{python}
+#| echo: false
+(
+    sho_r3000_tickers
+    .filter(pl.col("russell_ticker") != pl.col("ticker"))
+    .select("russell_ticker", "ticker", "shrcls")
+    .sort("russell_ticker")
+)
+```
+
+1. From the tickers changed by `clean_ticker()`, how many rows would you expect the following query to return?
 What is this code doing?
-At what stage would code like this have been used in process of creating the sample above?
-Why is code like this not included above?
+At what stage would code like this have been used in the process of creating `sho_r3000_sample`?
+Why is this step unnecessary once we have `clean_ticker()`?
 
 ```{python}
 #| eval: false
@@ -1225,6 +1170,7 @@ Choose a few observations from this output and examine whether these reveal issu
     .join(fhk_pilot, on="ticker",
           how="inner", suffix="_fhk")
     .filter(pl.col("permno") != pl.col("permno_fhk"))
+    .sort("ticker", "permno", "permno_fhk")
 )
 ```
 
@@ -1255,7 +1201,7 @@ Why or why not?
     sho_data
     .group_by("gvkey", "ticker")
     .len(name="n")
-    .sort("n", descending=True)
+    .sort(["n", "gvkey", "ticker"], descending=[True, False, False])
 )
 ```
 
@@ -1385,11 +1331,13 @@ Does doing this make a difference?
 
 ```{python}
 #| echo: false
+#| warning: false
 make_reg_table(sho_accruals)
 ```
 
 ```{python}
 #| echo: false
+#| warning: false
 fit_by_year = (
     sho_accruals
     .with_columns(year=pl.col("datadate").dt.year())
@@ -1500,7 +1448,7 @@ What happens if the `filter()` on `abs(acc_at) <= 1` is removed from the code ab
 ```
 
 9. Explain what each line of the function `plot_coefficients()` before the line starting with `ggplot()` is doing.
-(*Hint:* It may be helpful to store the model that is fed to the function above in the variable `model` and then run the function line by line.)
+(*Hint:* Try setting `fit = fit_by_year` and running the function line by line.)
 
 ```{python}
 #| include: true
@@ -1509,10 +1457,38 @@ What happens if the `filter()` on `abs(acc_at) <= 1` is removed from the code ab
 
 ## Statistical inference
 
+```{python}
+#| echo: false
+n_sho_firms = f"{sho_r3000_sample.height:,}"
+n_sho_treated = f"{sho_r3000_sample['pilot'].sum():,}"
+
+from IPython.display import Markdown, display
+display(Markdown(
+    f"Focusing on the {n_sho_firms} firms that the SEC focused on as its "
+    f"initial sample, if assignment to treatment were purely random, then "
+    f"any other assignment of treatment to {n_sho_treated} was as likely as "
+    f"the one chosen. But in our case, there will be a huge number of ways "
+    f"to choose {n_sho_treated} treatment firms from {n_sho_firms} "
+    "possibilities; so a more feasible approach is to draw a random sample "
+    "of possible assignments and use the empirical distribution of the test "
+    "statistic for that random sample as an approximation for the exact "
+    "distribution."
+))
+```
+
+```{python}
+#| echo: false
+#| label: tbl-rand-inf
+#| tbl-cap: Results with randomization inference
+ri_comparison.style.fmt_number(
+    columns=["estimate", "std_error", "p_value"], decimals=4
+)
+```
+
 ### Exercises
 
 1. In the function `get_coef_rand()`, we first created the firm-level data set `treat`, then merged it with the observations from `base_df` to create `reg_data_alt`.
-Why did we do it this way rather than simply applying the line `pilot = np.random.permutation(pilot)` directly to `reg_data_alt`?
+Why did we shuffle `pilot` at the firm level rather than across the rows of `base_df`?
 
 ```{python}
 #| include: true
@@ -1528,7 +1504,7 @@ Why did we do it this way rather than simply applying the line `pilot = np.rando
 ```
 
 3. What is the empirical standard error implied by the distribution of coefficients in `rand_results`?
-Is it closer to the two-way cluster robust standard errors obtained in estimating with `cl_2=True` or with `cl_2=False`?
+Is it closer to the standard error clustered by firm and fiscal year (`cl_2=True`) or to the one clustered by firm alone (`cl_2=False`)?
 Why might it be preferable to calculate p-values under randomization inference using the empirical distribution of the test statistic, instead of calculating these from t-statistics based on the estimated coefficient and the empirical standard error?
 Would we get different p-values using the former approach?
 
@@ -1576,7 +1552,7 @@ How do you interpret these results?
 
 ```
 
-4. Produce a regression table and a plot like the ones in the FHK replication above, but using total accruals instead of discretionary accruals and excluding controls (so the coefficients will be simple conditional sample means).
+4. Produce a regression table and a plot like the ones in the FHK replication above, but using total accruals instead of discretionary accruals and excluding controls (so the plotted values will be simple conditional sample means).
 How do you interpret these results?
 
 ```{python}

@@ -12,42 +12,23 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+Read [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+For the application, check your local data in the Positron Terminal with `uv run era-data check --chapter glms`.
 
 The simulations require no external data.
 For the application, we assume that you already have `comp.funda`, `crsp.ccmxpf_lnkhist`, `crsp.dsi` and `crsp.dsf` in your Parquet repository.
-Run `uv run era-data check --chapter glms` to check for these files.
-
-Before downloading the SEC indexes, put your organization and email address in your project's `.env` file, for example `USER_AGENT="Your organization your_name@example.org"`.
+If you need SEC indexes, follow the [SEC setup instructions](https://github.com/iangow/era_pl_templates#beyond-ols) before you run the application.
+Keep your organization and email address in `.env` and out of this file.
 The first run downloads the Loughran-McDonald 10X Summaries and any missing quarterly EDGAR indexes.
 You can rerun the code if a download is interrupted.
 If Google Drive limits downloads, see the [instructions for Beyond OLS](https://github.com/iangow/era_pl_templates#beyond-ols).
 
-This template contains the code and exercises from [Chapter 23](https://iangow.github.io/era_pl_book/glms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `glms.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=glms#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -620,6 +601,7 @@ liquidity_merged = (
 complexity = (
     filing_10k_merged
     .with_columns(year=pl.col("filing_date").dt.year())
+    .sort("gvkey", "iid", "acc_num", "cik")
     .with_columns(
         complex_q5=pl.col("grossfilesize")
                    .era.ntile(5).over("year")
@@ -652,6 +634,7 @@ with ptime():
         .join(complete_cases,
               on=["gvkey", "iid", "filing_date"],
               how="inner")
+        .sort("gvkey", "iid", "acc_num", "cik", "permno", "rel_td")
         .with_columns(
             pl.col("spread", "illiq")
             .era.ntile(10)

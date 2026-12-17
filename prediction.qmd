@@ -12,43 +12,19 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
+Read [Chapter 26](https://iangow.github.io/era_pl_book/prediction.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter prediction`.
 
-The fraud detection application requires WRDS data (`funda` from Compustat).
 The AAER outcome data (`aaer_firm_year`, `aaer_dates`) are bundled with the `era_pl` package and require no WRDS access.
-
-This template extracts the visible code and exercises from [Chapter 26](https://iangow.github.io/era_pl_book/prediction.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes the book chapter's Python code as hidden setup.
-Required model and data preparation runs when rendering; unused diagnostics and the optional ensemble searches remain disabled.
-
-Note that the ensemble grid searches in the `## Ensemble methods` section take a long time to run and are marked `#| eval: false`.
-The exercises do not require you to run those cells.
+The ensemble searches are optional and can take a long time. You can answer the questions without running them.
 For questions about ensemble performance, refer to [the chapter's cross-validation and test results](https://iangow.github.io/era_pl_book/prediction.html#sec-predict-ensemble).
-The logit exercises run independently of those searches.
 
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `prediction.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=prediction#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -69,7 +45,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import polars as pl
 import statspai as sp
-from era_pl import ptime
 
 from sklearn.metrics import confusion_matrix, make_scorer
 from sklearn.tree import DecisionTreeClassifier
@@ -357,7 +332,6 @@ def logit_predict(fold: int) -> pl.DataFrame:
 #| eval: true
 #| cache: true
 logit_fit = pl.concat([logit_predict(fold) for fold in folds])
-logit_fit.head()
 ```
 
 ```{python}
@@ -378,10 +352,7 @@ confusion_matrix(
 ```{python}
 #| include: false
 #| eval: true
-sp.auc(
-    logit_fit["misstate"],
-    logit_fit["score"],
-)
+round(sp.auc(logit_fit["misstate"], logit_fit["score"]), 3)
 ```
 
 ```{python}
@@ -487,7 +458,7 @@ confusion_matrix(fitted_lasso["misstate"], fitted_lasso["predicted"])
 ```{python}
 #| include: false
 #| eval: false
-sp.auc(fitted_lasso["misstate"], fitted_lasso["prob"])
+round(sp.auc(fitted_lasso["misstate"], fitted_lasso["prob"]), 3)
 ```
 
 ```{python}
@@ -566,8 +537,7 @@ params_ada = [
 #| include: false
 #| eval: false
 #| cache: true
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
+# Optional ensemble search. The saved settings below let you skip this step.
 with ptime():
     adaboost_results = tune_boost_grid(params_ada)
 ```
@@ -575,8 +545,7 @@ with ptime():
 ```{python}
 #| include: false
 #| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
+# Optional ensemble search. The saved settings below let you skip this step.
 (
     adaboost_results
     .drop("rus")
@@ -620,8 +589,7 @@ params_rus = [
 #| include: false
 #| eval: false
 #| cache: true
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
+# Optional ensemble search. The saved settings below let you skip this step.
 with ptime():
     rusboost_results = tune_boost_grid(params_rus)
 ```
@@ -629,8 +597,7 @@ with ptime():
 ```{python}
 #| include: false
 #| eval: false
-# Optional timing diagnostic or ensemble analysis; the exercise answers can use the book results.
-# Optional ensemble tuning; stored settings below allow testing independently.
+# Optional ensemble search. The saved settings below let you skip this step.
 rusboost_results.sort("auc", descending=True).head()
 ```
 

@@ -12,14 +12,13 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter does not include code and does not require WRDS data.
+Read [Chapter 18](https://iangow.github.io/era_pl_book/mechanisms.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
 
-This template extracts the exercises from [Chapter 18](https://iangow.github.io/era_pl_book/mechanisms.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-
-To answer the questions below, type text outside code cells.
-These will be rendered as markdown in the PDF.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Write your answers in prose under the questions. Leave the empty Python cells blank.
+This chapter requires neither Python calculations nor WRDS data.
+Save and click **Preview** to check your answers in `mechanisms.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=mechanisms#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -35,7 +34,7 @@ What do you think your main area of expertise would be?
    If so, how would you learn this information?
    If not, how might the court ruling nonetheless have an effect on your decisions regarding what to include in the filing?
 
-   Assume that the relevant managers are aware of relevant court rulings on IDD, how would you expect this to affect disclosure decisions?
+   Assuming that the relevant managers are aware of court rulings on IDD, how would you expect this to affect disclosure decisions?
    When would this effect occur?
    How long would it last?
 
@@ -45,7 +44,7 @@ What do you think your main area of expertise would be?
 ```
 
 2. Note that PepsiCo is headquartered in the state of New York.
-Reading the discussion of the *PepsiCo Inc. v. Redmond* case [@Li:2018tj, pp. 272-3], does this fact have implications for their research design.
+Reading the discussion of the *PepsiCo Inc. v. Redmond* case [@Li:2018tj, pp. 272-3], does this fact have implications for their research design?
 How might @Li:2018tj need to do things differently?
 
 ```{python}
@@ -66,7 +65,7 @@ How might one depict the results reported in Table 2 on the figures in @Li:2018t
 ```
 
 4. In [the book’s section](https://iangow.github.io/era_pl_book/reg-basics.html#sec-regs-py), we ran regressions with **two-way fixed effects** (i.e., fixed effects for `grade` and for `id`, the student identifier).
-What variables are analogous to `grade` and for `id` in regressions (3) and (4) in Table 2 of @Li:2018tj?
+What variables are analogous to `grade` and `id` in regressions (3) and (4) in Table 2 of @Li:2018tj?
 Why is there no $\mathit{POST} \times \mathit{TREAT}$ coefficient reported in Table 2?
 How would you code $\mathit{POST}$ for a firm in a state that never has IDD?
 
@@ -94,7 +93,7 @@ How long would it take to evaluate them?
 
 ```
 
-2. Suppose you are a senior executive at a bank in state that is about to implement IBBEA. What actions might you take if you anticipate increased interest in your state by interstate banks?
+2. Suppose you are a senior executive at a bank in a state that is about to implement IBBEA. What actions might you take if you anticipate increased interest in your state by interstate banks?
 Would the actions you take depend on how out-of-state banks enter?
 
 ```{python}
@@ -142,7 +141,7 @@ What elements do you find particularly persuasive (or problematic)?
 
 ```
 
-3. @Glaeser:2017vk suggest that use of securities laws to enforce safety regulations is another mechanism through which the causal effect occurs?
+3. @Glaeser:2017vk suggest that use of securities laws to enforce safety regulations is another mechanism through which the causal effect occurs.
 Does this undermine the validity of the estimate of the causal effect?
 
 ```{python}

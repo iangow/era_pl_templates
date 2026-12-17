@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chapter templates · Empirical Research in Accounting</title>
-  <meta name="description" content="Run the code on your computer, write your responses in a Quarto template and make a PDF for class. A guide to the Python Polars edition.">
+  <meta name="description" content="Run the code on your computer, write your responses in a Quarto template and make a PDF for class or your own review. A guide to the Python Polars edition.">
   <script>
     // Use the same preference as the book, before the first paint.
     const themeKey = "quarto-color-scheme";
@@ -15,7 +15,7 @@
       preference ? preference === "alternate" : systemDark.matches);
   </script>
   <link rel="stylesheet" href="guide.css?v=4">
-  <script defer src="guide.js?v=4"></script>
+  <script defer src="guide.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -29,7 +29,7 @@
     </a>
     <nav aria-label="Guide">
       <a href="#setup">One-time setup</a>
-      <a href="#before-class">Before class</a>
+      <a href="#before-class">Each chapter</a>
       <a href="#help">Help</a>
       <button id="theme" type="button" title="Toggle dark mode" aria-label="Dark mode" aria-pressed="false" hidden>
         <svg width="30" height="18" viewBox="0 0 30 18" aria-hidden="true">
@@ -52,7 +52,7 @@
   <div class="intro">
     <h1>Chapter templates</h1>
     <p>Open the template alongside the chapter. Run the code on your computer and write your own answers to the questions.
-      Then turn your work into a PDF to submit before class.</p>
+      Make a PDF to review on your own or submit for class.</p>
     <div class="actions">
       <a class="primary" href="https://github.com/iangow/era_pl_templates/archive/refs/heads/main.zip">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg>
@@ -106,7 +106,7 @@
       <div aria-live="polite">
         <dl>
           <dt>Open in Positron</dt><dd><code data-file>py-intro.qmd</code></dd>
-          <dt>Check before submitting</dt><dd><code data-pdf>py-intro.pdf</code></dd>
+          <dt>Check after Preview</dt><dd><code data-pdf>py-intro.pdf</code></dd>
         </dl>
         <p id="data-note">No WRDS data needed.</p>
         <div id="data-link" hidden>
@@ -121,7 +121,7 @@
         <h3>Help from an AI assistant</h3>
         <p id="prompt">Help me set up the Chapter <span id="number">2</span> template on my computer using <a href="https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md">https://raw.githubusercontent.com/iangow/era_pl_templates/main/AGENTS.md</a></p>
         <button data-copy="prompt" aria-live="polite">Copy Chapter 2 request</button>
-        <p class="muted">Follow your course's AI policy. Keep passwords, <code>.env</code> and licensed data private.</p>
+        <p class="muted">If you are taking a course, follow its AI policy. Keep passwords, <code>.env</code> and licensed data private.</p>
       </div>
     </aside>
 
@@ -191,12 +191,12 @@ WRDS_ID=your_wrds_username</pre>
       </details>
       <details id="local">
         <summary>I already have the data on my computer</summary>
-        <p>Open the same templates folder you used when you downloaded the data.
+        <p>If you still have the templates folder you used to download the data, open it in Positron.
         <a href="#chapter">Choose your chapter</a> and run the check shown in the chapter box in Positron's Terminal.
         You can do this without connecting to WRDS.</p>
-        <p>If the check looks in the wrong folder, run</p>
+        <p>If you have a fresh copy of the templates or the check looks in the wrong folder, run</p>
         <pre>uv run era-data folder</pre>
-        <p>Choose the <code>data</code> folder from your earlier download. Confirm the change and repeat the check.</p>
+        <p>Choose the folder that contains the schema folders (such as <code>comp</code> and <code>crsp</code>). Confirm the change and repeat the check.</p>
       </details>
       <details id="sec" hidden>
         <summary>Chapter 23 only · Identify yourself to the SEC</summary>
@@ -208,10 +208,14 @@ WRDS_ID=your_wrds_username</pre>
     </section>
 
     <section id="before-class">
-      <h2>Before each class</h2>
-      <p><a href="#chapter">Choose the assigned chapter</a> to see which files you'll need.</p>
+      <h2>Working through a chapter</h2>
+      <p><a href="#chapter">Choose a chapter</a> and open it in the book alongside the template.</p>
+      <p><strong>For a class</strong>, check which questions your instructor has assigned, what to submit and when it is due.</p>
+      <p><strong>Studying on your own?</strong> Pick one question that interests you.
+        Write down what you expect. Then compare your reasoning with the chapter or test your prediction with the code.
+        <span id="first-question">For example, in Chapter 2, try Exercise 1 and check your function against the built-in Polars method.</span></p>
       <ol>
-        <li><h3>Open the template for the assigned chapter</h3>
+        <li><h3>Open the template</h3>
           <p>In Positron, open <code data-file>py-intro.qmd</code> from your templates folder.
           Replace <code>Put your name here</code> near the top with your name and save the file.</p>
         </li>
@@ -220,27 +224,25 @@ WRDS_ID=your_wrds_username</pre>
           <p id="tables-intro"></p>
           <ul id="tables" aria-labelledby="tables-intro"></ul>
           <p>See <a href="https://iangow.github.io/era_pl_book/intro.html#tbl-data-vintages">Table 1.1</a> for a description of each table.</p>
-          <p>If this is your first chapter using WRDS data, <a href="#download">set up downloads</a> once.
-          With your templates folder open in Positron, choose <strong>Terminal → New Terminal</strong> and run</p>
+          <p>With your templates folder open in Positron, choose <strong>Terminal → New Terminal</strong> and run</p>
           <pre data-command="check"></pre>
-          <p>If you have all the tables, continue to the next step. Otherwise, follow the instructions in the Terminal and repeat the check.</p>
+          <p>If the check passes, continue. Otherwise, follow the instructions in the Terminal and repeat the check.</p>
           <details id="missing">
             <summary>What if the check can't find my files?</summary>
             <p>If you <a href="#local">already downloaded the data</a>, check the folder first.
-            To download just the missing tables for this chapter, run</p>
+            To get missing tables, <a href="#download">set up WRDS downloads</a> once and run</p>
             <pre data-command="fetch"></pre>
             <p>If a file is unreadable, keep it and ask for help before replacing it.</p>
           </details>
         </li>
         <li id="run-step"><h3>Run the code as you read</h3>
-          <p>Starting at the top of the template, use <strong>Run Cell</strong> in Positron to try the code as you read. Skip cells marked as optional.
-          Try changing a line and see what happens.
-          <span id="path-tip" hidden>Skip the example that sets <code>DATA_DIR</code> to a placeholder path. Your <code>.env</code> already points to the data.</span>
-          <span id="run-tip">If you jump ahead, <strong>Run Above</strong> runs all the earlier cells, including any slow ones.</span></p>
+          <p>Start at the top and click <strong>Run Cell</strong> in Positron. Try changing a line and see what happens.
+          You can usually skip cells marked <code>#| eval: false</code>. Check the notes at the top of the template first.</p>
+          <p>To jump ahead, <strong>Run Above</strong> runs all earlier cells, including slow ones that Preview skips.</p>
         </li>
         <li><h3>Write your own responses</h3>
-          <p>Under each assigned question, type your explanation on a new line outside any code block.
-          <span id="code-tip">Put any Python you want to show in the blank cell below the question.</span></p>
+          <p>Under each question you answer, leave a blank line and type your explanation outside the code block.
+          <span id="code-tip">Put your Python in the blank cell. To show a table, put its name on the last line of the cell.</span></p>
           <details id="example">
             <summary>Where do the code and my explanation go?</summary>
             <p>Here is a practice question. The three backticks on the last line of the cell mark the end of the Python code.</p>
@@ -264,14 +266,23 @@ The price rose by two dollars.</pre>
             </div>
           </details>
         </li>
-        <li><h3>Check the PDF and submit it before class</h3>
-          <p>Save the template and click <strong>Preview</strong> in Positron.
-          Quarto runs the document and creates <code data-pdf>py-intro.pdf</code> in the same folder.
-          Open the PDF. Can you see your name, your answers and the results you refer to?</p>
-          <p>Submit the PDF as directed by your instructor. Keep <code data-file>py-intro.qmd</code> so you can revisit your work in class.
-          If you're working through the book on your own, keep both files together.</p>
+        <li><h3>Check your PDF</h3>
+          <p>Save <code data-file>py-intro.qmd</code> and click <strong>Preview</strong>.
+          Open the new <code data-pdf>py-intro.pdf</code> in the same folder.
+          Check your name, your answers and the results you refer to.</p>
         </li>
       </ol>
+      <h3 id="submit">Submitting work for a class</h3>
+      <p>Send only the files your instructor requests. If both are required, submit
+        <strong><code data-pdf>py-intro.pdf</code></strong> and <strong><code data-file>py-intro.qmd</code></strong>.
+        Keep your copies for class.</p>
+      <p><strong>Never send the whole folder.</strong> Keep <code>.env</code>, data files and login details private.
+        Check both files for your WRDS username or password. Code hidden in the PDF is still in the <code>.qmd</code> file.
+        If you find either, remove it from the source and make the PDF again.</p>
+      <h3 id="self-study">Reviewing your own work</h3>
+      <p>Explain the result in your own words and note anything you still want to check.
+        Keep both files in your templates folder. Next time, reopen <code data-file>py-intro.qmd</code>,
+        try a different example and click <strong>Preview</strong> again to update the PDF.</p>
     </section>
 
     <section id="help">

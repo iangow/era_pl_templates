@@ -12,35 +12,14 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter uses Compustat data from a local Parquet repository, which means you will need to complete **Steps 6 and 7: Configure and get data from WRDS** before running any code.
+Read [Chapter 8](https://iangow.github.io/era_pl_book/fin-state-reprise.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter fin-state-reprise`.
 
-This template extracts the visible code and exercises from [Chapter 8](https://iangow.github.io/era_pl_book/fin-state-reprise.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `fin-state-reprise.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=fin-state-reprise#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -348,7 +327,7 @@ funda_cf_fixed = (
 ```{python}
 #| include: false
 #| eval: true
-tol = 0.1
+artic_tol = 0.1
 
 funda_cf_balance = (
     funda_mod
@@ -358,7 +337,7 @@ funda_cf_balance = (
     .with_columns(chech_calc=pl.sum_horizontal(chech_comps))
     .with_columns(
         chech_balance=(
-            (pl.col("chech_calc") - pl.col("chech")).abs() < tol
+            (pl.col("chech_calc") - pl.col("chech")).abs() < artic_tol
         )
     )
     .sort(["gvkey", "datadate"])
@@ -379,17 +358,17 @@ funda_cf_balance = (
     .with_columns(
         artic_desc=(
             pl.when(
-                ((pl.col("d_ch") - pl.col("d_che")).abs() < tol)
-                & ((pl.col("chech") - pl.col("d_che")).abs() < tol)
+                ((pl.col("d_ch") - pl.col("d_che")).abs() < artic_tol)
+                & ((pl.col("chech") - pl.col("d_che")).abs() < artic_tol)
             )
             .then(pl.lit("Articulates (CHE == CH)"))
-            .when((pl.col("chech") - pl.col("d_che")).abs() < tol)
+            .when((pl.col("chech") - pl.col("d_che")).abs() < artic_tol)
             .then(pl.lit("Articulates using CHE"))
-            .when((pl.col("chech") - pl.col("d_ch")).abs() < tol)
+            .when((pl.col("chech") - pl.col("d_ch")).abs() < artic_tol)
             .then(pl.lit("Articulates using CH"))
-            .when((pl.col("chech") - pl.col("d_che")).abs() >= tol)
+            .when((pl.col("chech") - pl.col("d_che")).abs() >= artic_tol)
             .then(pl.lit("Does not articulate"))
-            .when((pl.col("chech") - pl.col("d_ch")).abs() >= tol)
+            .when((pl.col("chech") - pl.col("d_ch")).abs() >= artic_tol)
             .then(pl.lit("Does not articulate"))
             .otherwise(pl.lit("Other"))
         )
@@ -413,9 +392,9 @@ funda_cf_balance = (
 
 ### Exercises
 
-1. In checking cash flow statement articulation, we used repeated `fill_null(0)` operations on multiple variables.
-Rewrite the code to create `funda_na_fixed` above using a similarly compact approach.
-Check that you get the same results with respect to `count(balance)` as you get using the original code.
+1. In creating `funda_cf_fixed`, we replaced missing values in the components with zeros before calculating their sum.
+Rewrite the code that creates `funda_na_fixed` to do the same for the components of assets.
+Using the original balance sheet tolerance (`tol`), check that you get the same number of observations for each value of `balance`, including `null`.
 
 ```{python}
 #| include: true

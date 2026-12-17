@@ -11,35 +11,17 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-As mentioned there, there is no need to complete **Steps 6 and 7: Configure and get data from WRDS** for this chapter.
+Read [Chapter 9](https://iangow.github.io/era_pl_book/web-data.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+You can work through this chapter without a WRDS account.
 
-This template extracts the visible code and exercises from [Chapter 9](https://iangow.github.io/era_pl_book/web-data.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
+You will need an internet connection to retrieve the data.
 
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `web-data.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=web-data#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -298,7 +280,8 @@ get_ff_ind(12)
 
     a. Go to the [MSCI GICS website.](https://www.msci.com/gics)
     b. Get the link to the file under *historical GICS structures* that is "Effective until Sep 28, 2018".
-    c. Use `pl.read_excel()` to read the linked file directly from the URL.
+    c. Use `pl.read_excel()` to read the workbook.
+       If MSCI sends a web page instead of the workbook, download the file in your browser, save it as `gics-2018.xls` next to `web-data.qmd` and use `pl.read_excel("gics-2018.xls")`.
     d. Identify any variables that need to be handled like `temp` in the Fama-French data set above and process accordingly.
     e. Use `.forward_fill()` to fill in rows as necessary.
     f. Make sure that each column has the appropriate data type.
@@ -350,7 +333,7 @@ pdf_lines
 ```{python}
 #| include: false
 #| eval: true
-skip_rows = min(pdf_lines.filter(re.compile(r"^\$")).index)
+skip_rows = min(pdf_lines.filter(re.compile(r"^\$?\d")).index)
 ```
 
 ```{python}
@@ -413,8 +396,8 @@ regex = (
     r"(?P<company>.+)\s+"             # Any characters, perhaps spaces
                                       #  (then spaces)
     r"(?P<ipo_date>[0-9]{6})\s+"      # Six digits (then spaces)
-    r"(?P<first_close>[^\s]+)\s+"     # Non-space characters (then spaces)
     r"(?P<offer_price>[^\s]+)\s+"     # Non-space characters (then spaces)
+    r"(?P<first_close>[^\s]+)\s+"     # Non-space characters (then spaces)
     r"(?P<shares_offered>[^\s]+)\s+"  # Non-space characters (then spaces)
     r"(?P<ticker>[^\s]+)"             # Non-space characters
     r"\s*$"                           # Perhaps spaces, then end of string
@@ -446,7 +429,7 @@ ritter_data = (
             strict=False,
         ),
         pl.col("shares_offered", "left_on_table",
-               "first_close", "offer_price")
+               "offer_price", "first_close")
         .str.replace_all(r"[^0-9.\-]", "")
         .cast(pl.Float64, strict=False)
     )
@@ -467,11 +450,11 @@ ritter_data.filter(pl.any_horizontal(pl.all().is_null()))
 
 1. In the PDF, Ritter states "IPOs marked with an \* also had international tranches (and probably some others, too)."
 Write code to remove this "\*" when present and create an additional column `intl_tranche` that indicates an international tranche.
-(*Hint:* The `extract_groups()` function can be used here. In a first pass, you might use named capturing groups and `regex = r"^(?P<company>.*?)(?P<intl_tranche>\\*?)$"`.
+(*Hint:* The `extract_groups()` function can be used here. In a first pass, you might use named capturing groups and `company_regex = r"^(?P<company>.*?)(?P<intl_tranche>\*?)$"`.
 Can you see what the `?` in `.*?` is doing?
 There is some explanation [here.](https://stackoverflow.com/questions/3075130/what-is-the-difference-between-and-regular-expressions)
-Does the regex work without this `?`?
-What does `\\*?` match?)
+What happens if you replace `.*?` with `.*`?
+What does `\*?` match?)
 
 ```{python}
 #| include: true
@@ -482,7 +465,8 @@ What does `\\*?` match?)
 Can you calculate this from the data provided?
 Is the calculated amount (`amount`) equal to the amount in `left_on_table` in each case?
 What explains the differences?
-(*Hints:* There will be more than one reason. You may find it helpful to calculate `ratio = amount / left_on_table` and to focus on differences of more than 1% with `.filter(abs(ratio - 1) > 0.01)`.)
+(*Hints:* There will be more than one reason. You may find it helpful to calculate `ratio = amount / left_on_table` and to focus on differences of more than 1% with `.filter((pl.col("ratio") - 1).abs() > 0.01)`.
+Check for missing values as well.)
 
 ```{python}
 #| include: true
@@ -503,14 +487,16 @@ What do they capture?
 
 ```
 
-4. What happens if we parse `shares_offered` as floating-point numbers rather than integers?
+4. The code above parses `shares_offered` as floating-point numbers.
+What happens if we cast the cleaned strings directly to integers instead?
 
 ```{python}
 #| include: true
 
 ```
 
-5. What happens if we apply `.str.extract_groups(regex)` directly to `pl.DataFrame({"line": list(pdf_lines)})`?
+5. What happens if we apply the original IPO regular expression to all of `pdf_lines`?
+Try using `.str.extract_groups(regex)` on the `line` column of `pl.DataFrame({"line": list(pdf_lines)})`.
 
 ```{python}
 #| include: true

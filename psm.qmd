@@ -12,35 +12,18 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-This chapter requires WRDS data: `company`, `funda`, and `r_auditors` from Compustat.
+Read [Chapter 25](https://iangow.github.io/era_pl_book/psm.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+Check your local data in the Positron Terminal with `uv run era-data check --chapter psm`.
 
-This template extracts the visible code and exercises from [Chapter 25](https://iangow.github.io/era_pl_book/psm.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-Run the Lawrence et al. replication cells marked `eval: false` interactively in order to reproduce the empirical estimates.
+For the simulation exercises, you can stop at the end of **Simulation analysis**.
+To reproduce the Lawrence et al. results, run the replication cells in order, including those marked `#| eval: false`. If an answer uses objects from those cells, remove `#| eval: false` from the cells it needs before previewing.
 
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `psm.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=psm#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -70,7 +53,9 @@ funda = load_parquet("funda", "comp")
 r_auditors = load_parquet("r_auditors", "comp")
 ```
 
+:::{.content-visible when-format="markdown"}
 ## Background on auditor choice
+:::
 
 ```{python}
 #| include: false
@@ -197,6 +182,32 @@ sim_matches = (
 
 ```{python}
 #| include: false
+(
+    sim_match_pscores
+    .join(sim_matches, on="id", how="inner")
+    .with_columns(
+        same_pscore = pl.col("pscore")==pl.col("pscore_right")
+    )
+    .group_by("same_pscore")
+    .agg(pl.len())
+)
+```
+
+```{python}
+#| include: false
+(
+    sim_matches
+    .filter(pl.col("subclass").is_in([1612, 3231, 4713]))
+    .select("subclass", "id", "big4", "mkt_cap", "pscore")
+    .sort("subclass", "big4")
+    .style
+    .fmt_number(columns=["mkt_cap"], decimals=0)
+    .fmt_number(columns=["pscore"], decimals=3)
+)
+```
+
+```{python}
+#| include: false
 fms_sim = {
     "MR": sp.feols("audit_quality ~ big4", data=sim_matches, vcov="iid"),
     "MR + controls": sp.feols(
@@ -309,7 +320,9 @@ If not, why not? If so, in what way, and what could you do to address it?
 
 ```
 
+:::{.content-visible when-format="markdown"}
 ## Replication of @Lawrence:2011tv
+:::
 
 ```{python}
 #| include: false

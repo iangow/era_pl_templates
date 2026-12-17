@@ -12,35 +12,15 @@ format:
 :::{.content-visible when-format="markdown"}
 ## Instructions
 
-This document assumes that you have completed the instructions [here](https://github.com/iangow/era_pl_templates/blob/main/README.md).
-Note that this chapter does not require WRDS data.
+Read [Chapter 20](https://iangow.github.io/era_pl_book/iv.html) with this file open beside it.
+Replace `Put your name here` above with your name and save the file.
+You can work through this chapter without a WRDS account.
 
-This template extracts the exercises from [Chapter 20](https://iangow.github.io/era_pl_book/iv.html) of the Python Polars edition of *Empirical Research in Accounting: Tools and Methods*.
-This template includes all the code from the book chapter.
-
-Within Positron, you can run the code below in two ways.
-
-In the first way, you can treat this file as a notebook of sorts and just run the code interactively.
-In Positron, you will see "Run Cell" and (for cells after the first cell) "Run Above".
-You might choose to go through the cells in order and click "Run Cell" on each one to see its output.
-Alternatively, you might jump ahead to a cell of interest, and click "Run Above" so that any prior code needed for your chosen cell has been executed, then "Run Cell" on the cell of interest.
-
-Note that some cells contain multiple lines and to see the output from each, you may need to execute them one at a time.
-You can run code interactively from a .qmd file in Positron without rendering the whole document.
-On macOS, place the cursor in a code cell or highlight selected lines and press `Command+Enter`; on Windows and Linux, use `Ctrl+Enter` instead.
-
-In the second way, you have Quarto "render" the document as PDF.
-In Positron, you can accomplish this by clicking the "Preview" button at the top of the edit window.
-Note that many of the cells below will not appear in the created PDF.
-This document uses Quarto chunk options to control that behaviour.
-(Quarto seems to use the words "cell" and "chunk" interchangeably.)
-In particular, chunks with `#| include: false` are executed without either the code or the output being shown in the rendered document.
-Other chunk options include `#| echo` to show or hide the code and `#| output` to hide or show the output.
-
-To answer the questions below, you are likely to play around with code interactively (the first way) until you are ready to render your answers (using the second way) and submit them to your course instructor.
-
-Note that you can type text outside code cells and these will be rendered as markdown.
-More details on using Quarto markdown are provided on the [Quarto website](https://quarto.org).
+Use **Run Cell** in Positron to run the code in order.
+Preview skips cells marked `#| eval: false`. **Run Above** can still run them.
+Write your answers under the questions. Put Python in the blank cells and explanations outside them.
+Save and click **Preview** to check your answers in `iv.pdf`.
+See the [chapter guide](https://iangow.github.io/era_pl_templates/?chapter=iv#before-class) for setup, independent study and class submissions.
 
 :::
 
@@ -192,7 +172,7 @@ A random number was assigned to the birthdays of 19-year-olds.
 Those whose birthday was associated with a random number below the cut-off were draft-eligible; the other 19-year-olds were not draft-eligible.
 @Angrist:2008vk point out that, "in practice, many draft-eligible men were still exempted from service for health or other reasons, while many men who were draft-exempt nevertheless volunteered for service."
 Using an indicator for draft lottery number being below the cut-off as an instrumental variable, @Angrist:1990dk finds that those who served in Vietnam earned significantly less than their peers even in 1981.
-Try to draw the causal diagram for this analysis and apply the three questions outlined above to this setting.
+Try to draw the causal diagram for this analysis and apply the [three questions about instruments](https://iangow.github.io/era_pl_book/iv.html#sec-iv-reasoning) to this setting.
 What assumptions are needed for the answer to each question to be "yes"?
 How might these assumptions be violated?
 
@@ -284,7 +264,7 @@ epsilon_0 = rng.normal(loc=0.0, scale=sd_epsilon, size=n)
 min_d = 3
 epsilon_1 = rng.normal(loc=0.0, scale=sd_epsilon, size=n)
 
-df = (
+df_1 = (
     pl.DataFrame({
         "a": np.repeat(a, n),
         "b": b,
@@ -313,13 +293,13 @@ There are two kinds of Sneetches:
 
    In the Sneetch world, there are 10,000 (`n`) firms, each with a board of 10 (`max_d`) directors.
    The number of Plain-Belly directors $d_i$ is set by firm $i$ as
-   $$d_i = {\underset {x\in [\underline{d}, \overline{d}]}{\operatorname {arg\,max} }}\, v_i(x) = -a_i x^2 + b_i x $$
-   where $a_i = 1$ and $b = \gamma z_i$, $\gamma = 3$ and $z_i$ is log-normally distributed with default parameters of $\mu=0$ and $\sigma=1$.
+   $$d_i = \underset{x \in \{\underline{d}, \ldots, \overline{d}\}}{\operatorname{arg\,max}}\, v_i(x), \qquad v_i(x) = -a_i x^2 + b_i x,$$
+   where $a_i = 1$ and $b_i = \gamma z_i$, $\gamma = 3$ and $z_i$ is log-normally distributed with default parameters of $\mu=0$ and $\sigma=1$.
    We start with $\underline{d} = 0$ and $\overline{d} = 10$.
    The remaining $10 - d_i$ directors would be Star-Belly Sneetches.
 
    The value of firm $i$ at time $t=0$ is given by the equation:
-   $$ V_{i0} = \alpha + \beta \times b_i + \epsilon_0 $$
+   $$ V_{i0} = \alpha + \beta \times b_i + \epsilon_{i0} $$
    where $\alpha = 100$, $\beta = 10$ and $\epsilon \sim N(0, \sigma_{\epsilon}^2)$, where $\sigma_{\epsilon} = 5$.
 \newline
 \newline
@@ -334,7 +314,7 @@ There are two kinds of Sneetches:
    The code then generates the value of each firm at $t=1$ (`V_1`) and the number of Plain-Belly directors chosen by each firm at $t=1$ (`d_1`), which involves maximization of $v_i(\cdot)$ subject to the new constraint that $d_i \geq 3$.
    We assume that neither $a_i$ nor $b_i$ is observable to the researcher.
 
-   a. Expressed in terms of $a_i$ and $b_i$, what value of $x$ maximizes $v_i(x)$ when there is no constraint (as is true at $t = 0$)?
+   a. Expressed in terms of $a_i$ and $b_i$, what value of $x$ maximizes $v_i(x)$ if $x$ can be any real number?
 
 ```{python}
 #| include: true
@@ -388,12 +368,15 @@ There are two kinds of Sneetches:
    h. What is the true causal effect of Plain-Belly directors on firm value?
    Do the strategies of either @Ahern:2012kca or @Armstrong:2014aa correctly estimate this effect?
 
+:::{.content-visible when-format="markdown"}
+To include the comparison table in your PDF, name the three models `fm_ols`, `fm_ad` and `fm_armstrong` in order and remove `#| eval: false` from the following cell.
+:::
+
 ```{python}
 #| label: tbl-sneetches
 #| tbl-cap: Effect of Plain-Belly Sneetches on firm value
 #| echo: false
 #| eval: false
-# Assign your StatsPAI models from parts e, f, and g to the names below before running this cell.
 sp.regtable(
     fm_ols, fm_ad, fm_armstrong,
     model_labels=["OLS", "Ahern-Dittmar IV", "Armstrong et al. IV"],
