@@ -229,7 +229,6 @@ Tell students which files to submit, for example, "Before class, submit `pead.pd
 To reproduce a submission, put a copy of the student's `.qmd` file in a separate copy of the templates folder configured to use your data.
 Review the code before running it.
 
-## Other editions
+## R edition
 
-If you started with the [2026 Python Polars edition](https://iangow.github.io/era_pl_book_2026/), use its [matching templates](https://github.com/iangow/era_pl_templates/tree/era_pl_book_2026).
-The [R edition](https://iangow.github.io/far_book/) has its own [templates and setup instructions](https://github.com/iangow/far_templates).
+The [R edition](https://iangow.github.io/far_book/) has its own [templates and setup instructions](https://iangow.github.io/far_templates/).
