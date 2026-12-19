@@ -558,7 +558,8 @@ full_sample_win = (
                   pl.col("big4").cast(pl.Int8))
 )
 
-fms["OLS, win"] = sp.feols(formula_klw, data=full_sample_win, vcov={"CRV1": "gvkey"})
+fms["OLS, win"] = sp.feols(formula_klw,
+                           data=full_sample_win, vcov={"CRV1": "gvkey"})
 ```
 
 ```{python}
@@ -597,7 +598,12 @@ def psm_match(df: pl.DataFrame, caliper: float = 0.03) -> pl.DataFrame:
     treated = rng.permutation(np.flatnonzero(treatment == 1))
     controls = np.flatnonzero(treatment == 0)
 
-    match_data = d.select("ada", "treat", "pscore", *match_covars).with_row_index("match_row")
+    match_data = (
+        d
+        .select("ada", "treat", "pscore", *match_covars)
+        .with_row_index("match_row")
+    )
+
     match = sp.match(
         match_data[np.concatenate((treated, controls))],
         y="ada", treat="treat", covariates=match_covars, pscore="pscore",
@@ -611,14 +617,16 @@ def psm_match(df: pl.DataFrame, caliper: float = 0.03) -> pl.DataFrame:
     return d[matched_rows]
 
 lmz_matched = psm_match(full_sample, caliper=0.03)
-fms["PSM"] = sp.feols(formula_klw, data=lmz_matched, vcov={"CRV1": "gvkey"})
+fms["PSM"] = sp.feols(formula_klw,
+                      data=lmz_matched, vcov={"CRV1": "gvkey"})
 ```
 
 ```{python}
 #| include: false
 #| eval: false
 lmz_matched_win = psm_match(full_sample_win, caliper=0.03)
-fms["PSM, win"] = sp.feols(formula_klw, data=lmz_matched_win, vcov={"CRV1": "gvkey"})
+fms["PSM, win"] = sp.feols(formula_klw,
+                           data=lmz_matched_win, vcov={"CRV1": "gvkey"})
 ```
 
 ```{python}
@@ -635,7 +643,8 @@ table = sp.regtable(
     consistency_check=False,
     add_rows={"fyear FE": ["Yes"] * len(fms), "sic2 FE": ["Yes"] * len(fms)},
     notes=[
-        "The OLS columns use the full regression sample and the PSM columns use the matched samples."
+        "The OLS columns use the full regression sample and "
+        "the PSM columns use the matched samples."
     ],
 )
 table
