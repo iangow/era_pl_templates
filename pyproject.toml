@@ -33,7 +33,7 @@ dependencies = [
     "scikit-learn>=1.8.0",
     "scipy>=1.15",
     "seaborn",
-    "statspai==1.46.3",
+    "statspai==1.60.0",
     "statsmodels>=0.14.0",
 ]
 
