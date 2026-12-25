@@ -25,6 +25,13 @@ Keep passwords, `.env` and licensed data private.
 5. Open `py-intro.qmd`, enter your name, save and click **Preview**.
    Look for your name and a plot of Australian banks on the first page of `py-intro.pdf`.
 
+The project installs the GitHub development versions of `era-py` and `db2pq`
+automatically through `uv sync`. The chapter data API requires `era-py`
+version 0.0.43.dev0 or later and `db2pq` version 0.6.0.dev0 or later; these
+updates are not yet on PyPI.
+There is no separate TOML-parser installation. If you update an existing
+checkout, run `uv sync` again and restart its Python session.
+
 **You can stop here for Chapters 2–5, 9, 17, 18 and 20.**
 These templates use no WRDS tables. Chapter 9 needs an internet connection.
 
@@ -110,6 +117,20 @@ Keep the two files together. Reopen the `.qmd` file to try another example and c
 ### Checking and updating data
 
 The [Get data for all chapters](https://iangow.github.io/era_pl_templates/#all-data) shortcut works regardless of the chapter you select.
+You can also use the same chapter operations in Python:
+
+```python
+from era_pl import check_data, fetch_data, update_data
+
+files = check_data("pead")
+preview = fetch_data("pead", dry_run=True)
+# Download only when requested: fetch_data("pead")
+# Refresh only when requested: update_data("pead", archive=True)
+```
+
+These functions and `era-data` use `db2pq`'s shared manifest API. Use exact
+chapter stems; the generic `db2pq` API also supports projects without chapters.
+
 Use `uv run era-data check` to inspect all the files offline.
 Use `uv run era-data update` to refresh older tables as well as download missing ones.
 Set `DB2PQ_ARCHIVE=1` in `.env` to keep previous versions.

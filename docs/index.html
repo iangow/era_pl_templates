@@ -162,6 +162,7 @@
             <p>Choose <strong>File → Open Folder</strong>. Select the unzipped folder that contains both <code>pyproject.toml</code> and <code>py-intro.qmd</code>.</p>
             <p>Choose <strong>Terminal → New Terminal</strong>. In the <strong>Terminal</strong> tab, type this command and press Enter.</p>
             <pre>uv sync</pre>
+            <p>This installs the GitHub development versions of <code>era-py</code> and <code>db2pq</code> for the chapter data commands. These updates are not yet on PyPI. The required TOML parser is installed automatically.</p>
             <p>Wait for the installation to finish. If prompted to choose Python, select the interpreter in this folder's <code>.venv</code>.</p>
           </li>
           <li><h3>Make your first PDF</h3>
@@ -309,7 +310,7 @@ The price rose by two dollars.</pre>
         If <code>pyproject.toml</code> can't be found, reopen the folder that directly contains it and start a new terminal there.</p>
       </details>
       <details><summary>Preview fails or Python can't find a package</summary>
-        <p>Check that you chose the project's <code>.venv</code> in Positron. Run <code>uv sync</code> again in the Terminal.
+        <p>Check that you chose the project's <code>.venv</code> in Positron. Run <code>uv sync</code> again in the Terminal and restart the Python session.
         If the Quarto command is available there, you can also try</p>
         <pre id="render">uv run quarto render py-intro.qmd</pre>
         <p>See <a href="https://github.com/iangow/era_pl_templates#troubleshooting">troubleshooting</a> for how to check which Python is running.</p>

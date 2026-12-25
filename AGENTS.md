@@ -26,7 +26,7 @@ They run the book's code, write their own answers in a `.qmd` file and check the
    Open the folder containing `pyproject.toml` and `py-intro.qmd` in [Positron](https://positron.posit.co/download.html).
    No Git account or separate Python installation is required.
 2. Check `uv --version`. If needed, use the [official uv installer](https://docs.astral.sh/uv/getting-started/installation/) for the reader's operating system and restart Positron.
-   Run `uv sync` in the project's Terminal, outside the Python console. Select the project's `.venv` interpreter.
+   Run `uv sync` in the project's Terminal, outside the Python console. The project installs GitHub development archives of `era-py` (>= 0.0.43.dev0) and `db2pq` (>= 0.6.0.dev0); these APIs are not yet on PyPI. The TOML parser is installed automatically. Select the project's `.venv` interpreter and restart an existing Python session after updating.
 3. Check `uv run era-data check --chapter py-intro --json`. Chapter 2 needs no WRDS account or `.env`.
    Have the reader replace `Put your name here` in `py-intro.qmd` locally, save and click **Preview**.
    Positron includes Quarto. If the CLI is on PATH, `uv run quarto render py-intro.qmd` also works.
@@ -38,6 +38,7 @@ They run the book's code, write their own answers in a `.qmd` file and check the
 ## One-time data setup
 
 - For one chapter, use the filename without `.qmd`, for example `pead` for Chapter 14.
+  `era_pl.check_data()`, `fetch_data()` and `update_data()` provide the same operations in Python and delegate to the generic `db2pq` manifest API. Chapter keys are exact; no filename normalization is performed.
   Read [data_manifest.toml](https://raw.githubusercontent.com/iangow/era_pl_templates/main/data_manifest.toml), including `[helpers]`.
   If both lists are empty, skip WRDS. Some chapters use the web or data bundled with `era-py`.
 - For a [first download](https://iangow.github.io/era_pl_templates/#download), suggest `DATA_DIR=./data`
