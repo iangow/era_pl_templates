@@ -14,7 +14,7 @@
     document.documentElement.classList.toggle("dark",
       preference ? preference === "alternate" : systemDark.matches);
   </script>
-  <link rel="stylesheet" href="guide.css?v=4">
+  <link rel="stylesheet" href="guide.css?v=5">
   <script defer src="guide.js?v=5"></script>
 </head>
 <body>
@@ -64,8 +64,8 @@
   </div>
 
   <div class="sidebar">
-    <aside id="chapter" aria-label="Chapter guide">
-      <label for="choice">Find your chapter</label>
+    <aside id="chapter" aria-label="Set up for one chapter">
+      <label for="choice">Set up for one chapter</label>
       <!-- Refresh data-tables with uv run scripts/check_data_manifest.py --write-guide. -->
       <select id="choice" disabled>
         <optgroup label="Foundations">
@@ -187,8 +187,12 @@ WRDS_ID=your_wrds_username</pre>
         <pre>uv run era-data setup</pre>
         <p>If prompted, enter your WRDS PostgreSQL password in the terminal. Keep it out of <code>.env</code>.
         This step saves your password for future downloads.</p>
-        <p>Now <a href="#all-data">get the data for all chapters</a> or <a href="#before-class">get just the tables for your chapter</a>.
-        You only need to do this setup once.</p>
+        <p>You only need to do this setup once. Next, choose one of the two boxes
+        <span class="data-boxes-wide">on the right</span><span class="data-boxes-narrow">above</span>:</p>
+        <ul>
+          <li><a href="#chapter">Set up for one chapter</a> — select a chapter and check its WRDS tables.</li>
+          <li><a href="#all-data">Get data for all chapters</a> — download the missing tables for the whole book.</li>
+        </ul>
       </details>
       <details id="local">
         <summary>I already have the data on my computer</summary>

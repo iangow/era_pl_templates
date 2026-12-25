@@ -132,6 +132,8 @@ summary { cursor: pointer; color: var(--teal); font-weight: 600; }
 summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 summary::marker { font-size: .8em; }
 :target { scroll-margin-top: 1.2rem; }
+aside:target { outline: 2px solid var(--teal); outline-offset: .3rem; }
+.data-boxes-narrow { display: none; }
 details[open] summary { margin-bottom: 1rem; }
 code, pre { font: .9em/1.55 ui-monospace, "SFMono-Regular", Consolas, monospace; background: var(--code); border-radius: 3px; padding: .1em .23em; }
 pre { padding: .8rem 1rem; white-space: pre-wrap; }
@@ -162,6 +164,8 @@ p, pre, code { overflow-wrap: anywhere; }
 .paper .small { margin-bottom: .9rem; }
 @media (max-height: 1130px) { .sidebar { position: static; } }
 @media (max-width: 920px) {
+  .data-boxes-wide { display: none; }
+  .data-boxes-narrow { display: inline; }
   nav { width: 100%; justify-content: space-between; gap: .75rem; }
   main { display: block; padding-block: 2.5rem; }
   .wrap { max-width: 680px; }
